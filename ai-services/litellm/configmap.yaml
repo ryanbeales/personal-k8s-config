@@ -111,12 +111,6 @@ data:
           api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           allowed_openai_params: ["reasoning_effort"]
-      - model_name: agent-gemma
-        litellm_params:
-          model: openai/Qwen3-Next-80B-A3B-Instruct
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
-          api_key: "sk-no-key"
-          allowed_openai_params: ["reasoning_effort"]
 
       # "vision" group: Frigate camera descriptions (5060 Ti Gemma 4 26B MoE instance, vision enabled)
       - model_name: vision
@@ -163,7 +157,6 @@ data:
       routing_strategy: "latency-based-routing"
       fallbacks:
         - {"agent": ["assistant-e3b", "gemini-4-hydrogen"]}
-        - {"agent-gemma": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"vision": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"assistant": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"code": ["llama-gemma4-26b-iq2", "gemini-4-hydrogen"]}
