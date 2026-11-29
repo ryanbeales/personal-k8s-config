@@ -70,6 +70,9 @@ spec:
               /opt/hermes/.venv/bin/hermes config set agent.intent_ack_continuation true
               /opt/hermes/.venv/bin/hermes config set agent.execution_guidance true
 
+              # Clear stale WebUI model cache so model.default changes take effect immediately
+              rm -f /opt/data/webui/models_cache.json
+
               echo "Syncing hermes-agent source for webui..."
               mkdir -p /opt/hermes-src
               for item in /opt/hermes/* /opt/hermes/.[!.]*; do
