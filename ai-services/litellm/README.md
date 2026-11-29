@@ -49,4 +49,4 @@ kubectl create secret generic openai-secret -n litellm \
 - **Local LLMs**: `tensormmu-qwen3-next-80b`, `qwen3-next-80b`, `llama-gemma4-26b-iq2`, `assistant-e3b`, `gemma-4-E4B`, `llama-lfm3-1.7b`, `lfm3-1.7b`
 - **Speech-to-Text**: `faster-whisper`
 - **Text-to-Speech**: `kokoro`
-- **Routing Groups**: `agent`, `agent-gemma`, `vision`, `assistant`, `code`, `stt`, `tts`
+- **Routing Groups**: `agent`, `vision`, `assistant`, `code`, `stt`, `tts`
