@@ -36,7 +36,7 @@ spec:
             - "--fail-livez-on-error"
           env:
             - name: TMMU_MODEL
-              value: "Qwen/Qwen3-Next-80B-A3B-Instruct"
+              value: "Qwen/Qwen3.8-Flash-Next"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
@@ -84,7 +84,7 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
-            failureThreshold: 360
+            failureThreshold: 720
           volumeMounts:
             - name: models-volume
               mountPath: /models
