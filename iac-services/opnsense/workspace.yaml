@@ -226,6 +226,33 @@ spec:
         }
       }
 
+      # LAN Firewall Rule: Allow outbound connections from 10.0.0.155 (kobo) to WAN and Internet
+      resource "opnsense_firewall_filter" "kobo_outbound" {
+        enabled     = true
+        sequence    = 1
+        description = "Allow outbound connections from 10.0.0.155 (kobo) to WAN and Internet"
+
+        interface = {
+          interface = ["lan"]
+        }
+
+        filter = {
+          quick       = true
+          action      = "pass"
+          direction   = "in"
+          ip_protocol = "inet"
+          protocol    = "any"
+
+          source = {
+            net = "10.0.0.155"
+          }
+
+          destination = {
+            net = "any"
+          }
+        }
+      }
+
       import {
         to = opnsense_kea_dhcpv4_reservation.res_00-e1-00-00-17-b2
         id = "30c6080a-6f81-44b4-956d-85ceb46beb61"
