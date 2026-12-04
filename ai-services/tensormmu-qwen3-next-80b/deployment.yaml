@@ -36,7 +36,7 @@ spec:
             - "--fail-livez-on-error"
           env:
             - name: TMMU_MODEL
-              value: "Qwen/Qwen3.8-Flash-Next"
+              value: "Qwen/Qwen4-35B-A3B"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
@@ -46,7 +46,7 @@ spec:
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: TMMU_MTP_WARM_K
-              value: "2"
+              value: "4"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "max_split_size_mb:128,garbage_collection_threshold:0.75"
             - name: TMMU_L2_WINA_BITS
@@ -54,7 +54,7 @@ spec:
             - name: TMMU_L2_WINA_RATIO
               value: "0.50"
             - name: TMMU_COLD_DROP_WEIGHT
-              value: "0.10"
+              value: "0.0"
             - name: HF_TOKEN
               valueFrom:
                 secretKeyRef:
