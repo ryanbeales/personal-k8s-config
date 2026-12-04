@@ -7,23 +7,30 @@ data:
   config.yaml: |
     model_list:
       # Explicit individual models
+      - model_name: qwen4-35b-a3b
+        litellm_params:
+          model: openai/Qwen4-35B-A3B
+          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
+          api_key: "sk-no-key"
+          max_parallel_requests: 2
+          allowed_openai_params: ["reasoning_effort"]
       - model_name: qwen3.8-flash-next
         litellm_params:
-          model: openai/Qwen3.8-Flash-Next
+          model: openai/Qwen4-35B-A3B
           api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 2
           allowed_openai_params: ["reasoning_effort"]
       - model_name: tensormmu-qwen3-next-80b
         litellm_params:
-          model: openai/Qwen3.8-Flash-Next
+          model: openai/Qwen4-35B-A3B
           api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 2
           allowed_openai_params: ["reasoning_effort"]
       - model_name: qwen3-next-80b
         litellm_params:
-          model: openai/Qwen3.8-Flash-Next
+          model: openai/Qwen4-35B-A3B
           api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 2
@@ -114,7 +121,7 @@ data:
       # "agent" group: Hermes & general agents (4090 TensorMMU Qwen3.8-Flash-Next instance)
       - model_name: agent
         litellm_params:
-          model: openai/Qwen3.8-Flash-Next
+          model: openai/Qwen4-35B-A3B
           api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           allowed_openai_params: ["reasoning_effort"]
@@ -136,7 +143,7 @@ data:
       # "code" group: Coding & developer tasks (4090 TensorMMU Qwen3.8-Flash-Next instance)
       - model_name: code
         litellm_params:
-          model: openai/Qwen3.8-Flash-Next
+          model: openai/Qwen4-35B-A3B
           api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           allowed_openai_params: ["reasoning_effort"]
