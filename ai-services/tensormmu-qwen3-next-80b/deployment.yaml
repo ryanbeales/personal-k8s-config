@@ -42,9 +42,9 @@ spec:
             - name: TMMU_THINKING_BUDGET
               value: "6144"
             - name: TMMU_L1_BITS
-              value: "4"
+              value: "3"
             - name: TMMU_TLB_SLOTS
-              value: "216"
+              value: "192"
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: TMMU_MTP_WARM_K
