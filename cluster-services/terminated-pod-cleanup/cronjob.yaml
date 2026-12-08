@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: terminated-pod-cleanup
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: terminated-pod-cleanup
+spec:
+  # Run weekly on Sundays at 03:30 UTC to remove Failed/Succeeded pods so Kubelet Image GC can prune old images
+  schedule: "30 3 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: terminated-pod-cleanup
+    spec:
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: terminated-pod-cleanup
+        spec:
+          serviceAccountName: terminated-pod-cleanup
+          restartPolicy: OnFailure
+          containers:
+            - name: terminated-pod-cleanup
+              # renovate: datasource=docker depname=portainer/kubectl-shell versioning=semver
+              image: portainer/kubectl-shell:3.1.0
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/bash
+                - /scripts/cleanup.sh
+              # Lightweight limits sufficient for kubectl + jq pod listing and deletion
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+                limits:
+                  cpu: 250m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+              volumeMounts:
+                - name: cleanup-script
+                  mountPath: /scripts/cleanup.sh
+                  subPath: cleanup.sh
+                  readOnly: true
+          volumes:
+            - name: cleanup-script
+              configMap:
+                name: terminated-pod-cleanup-script
+                defaultMode: 0555

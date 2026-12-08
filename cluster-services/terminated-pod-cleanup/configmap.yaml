@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: terminated-pod-cleanup-script
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: terminated-pod-cleanup
+data:
+  cleanup.sh: |
+    #!/bin/bash
+    set -euo pipefail
+
+    SELF_POD="${HOSTNAME:-}"
+    echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Starting weekly terminated pod cleanup across all nodes..."
+
+    NODES=$(kubectl get nodes -o json | jq -r '.items[].metadata.name' | sort)
+    PODS_JSON=$(kubectl get pods --all-namespaces -o json)
+
+    TERMINATED_PODS=$(printf '%s\n' "${PODS_JSON}" | jq -r --arg self "${SELF_POD}" '
+      def nonempty($default):
+        if . == null or . == "" then $default else . end;
+      .items[]
+      | select(.metadata.name != $self)
+      | select(.status.phase == "Failed" or .status.phase == "Succeeded")
+      | . as $pod
+      | [
+          ($pod.spec.nodeName | nonempty("unassigned")),
+          ($pod.metadata.namespace | nonempty("default")),
+          $pod.metadata.name,
+          $pod.status.phase,
+          (($pod.status.reason // (($pod.status.containerStatuses // [])[0].state.terminated.reason) // $pod.status.phase) | nonempty($pod.status.phase)),
+          ($pod.metadata.creationTimestamp | nonempty("unknown")),
+          (([$pod.spec.containers[]?.image] | join(",")) | nonempty("unknown"))
+        ]
+      | join("|")
+    ')
+
+    if [[ -z "${TERMINATED_PODS}" ]]; then
+      echo "No terminated (Failed or Succeeded) pods found on any node."
+      echo "Per-node cleanup summary:"
+      for node in ${NODES}; do
+        echo "  ${node}: 0 pod(s) deleted"
+      done
+      echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Cleanup complete. Total deleted: 0, errors: 0."
+      exit 0
+    fi
+
+    TOTAL_DELETED=0
+    TOTAL_ERRORS=0
+    DELETED_NODES=""
+
+    while IFS='|' read -r node namespace pod phase reason created images; do
+      [[ -z "${pod}" ]] && continue
+      echo "[node=${node}] Deleting pod ${namespace}/${pod} (phase=${phase}, reason=${reason}, created=${created}, image=${images})"
+      if kubectl delete pod -n "${namespace}" "${pod}" --ignore-not-found=true; then
+        TOTAL_DELETED=$((TOTAL_DELETED + 1))
+        DELETED_NODES="${DELETED_NODES}${node}"$'\n'
+      else
+        echo "[node=${node}] ERROR: Failed to delete pod ${namespace}/${pod}"
+        TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+      fi
+    done <<< "${TERMINATED_PODS}"
+
+    echo "Per-node cleanup summary:"
+    for node in ${NODES}; do
+      count=$(printf '%s' "${DELETED_NODES}" | grep -F -x -c "${node}" || true)
+      echo "  ${node}: ${count} pod(s) deleted"
+    done
+
+    UNASSIGNED_COUNT=$(printf '%s' "${DELETED_NODES}" | grep -F -x -c "unassigned" || true)
+    if [[ "${UNASSIGNED_COUNT}" -gt 0 ]]; then
+      echo "  unassigned: ${UNASSIGNED_COUNT} pod(s) deleted"
+    fi
+
+    echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] Cleanup complete. Total deleted: ${TOTAL_DELETED}, errors: ${TOTAL_ERRORS}."
+
+    if [[ "${TOTAL_ERRORS}" -gt 0 ]]; then
+      exit 1
+    fi
