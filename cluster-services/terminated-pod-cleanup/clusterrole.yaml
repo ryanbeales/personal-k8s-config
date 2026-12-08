@@ -1,0 +1,15 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: terminated-pod-cleanup
+  labels:
+    app.kubernetes.io/name: terminated-pod-cleanup
+rules:
+  # Read node list to report per-node cleanup summary across the cluster
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+  # Find and delete terminated (Failed / Succeeded) pods across all namespaces
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
