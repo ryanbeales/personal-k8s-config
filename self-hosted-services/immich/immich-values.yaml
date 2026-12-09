@@ -6,10 +6,6 @@ controllers:
           # renovate: datasource=github-tags depname=immich-app/immich versioning=semver
           tag: v3.4.2
         env:
-          # Bind IPv4 explicitly: with the default "::" host, the OTel metrics
-          # exporter in v3.4.2 builds an invalid URL and returns 400 on
-          # :8081/:8082 (immich-app/immich#33466).
-          IMMICH_HOST: "0.0.0.0"
           TZ: America/Vancouver
           DB_HOSTNAME: postgresql.immich.svc.cluster.local
           DB_DATABASE_NAME: immich
@@ -36,6 +32,11 @@ server:
     main:
       containers:
         main:
+          env:
+            # Bind IPv4 explicitly on server only: with the default "::" host,
+            # the OTel metrics exporter in v3.4.2 builds an invalid URL and
+            # returns 400 on :8081/:8082 (immich-app/immich#33466).
+            IMMICH_HOST: "0.0.0.0"
           probes:
             startup:
               enabled: true
