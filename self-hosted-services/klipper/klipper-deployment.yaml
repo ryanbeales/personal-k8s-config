@@ -49,7 +49,7 @@ spec:
       containers:
         - name: klipper
           # renovate: datasource=docker depname=mkuf/klipper versioning=regex:^v?(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-(?<build>\d+)-g[0-9a-f]+)?$
-          image: mkuf/klipper:v0.14.0-8-gf7e0207c4
+          image: mkuf/klipper:v0.14.0-11-g716ec7c2d
           securityContext:
             privileged: true
           resources:
