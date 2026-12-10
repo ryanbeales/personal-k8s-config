@@ -53,7 +53,33 @@ if [ -z "$KUSTOMIZE_ROOTS" ]; then
   echo "No Kustomize roots found for changed files." >> "$REPORT_FILE"
 fi
 
-KUSTOMIZE_FLAGS=(--enable-alpha-plugins --enable-helm --load-restrictor LoadRestrictionsNone)
+# Helm 3.22.2+ / 4.3.3+ (GHSA-93vf-7wpc-3qjq) unconditionally denies external
+# http(s)/file $ref in values.schema.json, breaking charts that have not yet
+# inlined remote schemas (e.g. immich-charts#428). Wrap helm so `helm template`
+# passes --skip-schema-validation only when a chart's schema contains an
+# external $ref; rendered manifests are still schema-validated by kubeconform.
+HELM_WRAPPER="/tmp/kustomize-helm-wrapper.sh"
+cat << 'EOF' > "$HELM_WRAPPER"
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${1:-}" == "template" ]]; then
+  for arg in "${@:2}"; do
+    if [[ -d "$arg" && -f "$arg/Chart.yaml" ]]; then
+      if grep -rqE --include='values.schema.json' '"\$ref"[[:space:]]*:[[:space:]]*"(https?|file):' "$arg" 2>/dev/null; then
+        shift
+        exec helm template --skip-schema-validation "$@"
+      fi
+      break
+    fi
+  done
+fi
+
+exec helm "$@"
+EOF
+chmod +x "$HELM_WRAPPER"
+
+KUSTOMIZE_FLAGS=(--enable-alpha-plugins --enable-helm --helm-command "$HELM_WRAPPER" --load-restrictor LoadRestrictionsNone)
 KUBECONFORM_CACHE="/tmp/kubeconform-cache"
 mkdir -p "$KUBECONFORM_CACHE"
 

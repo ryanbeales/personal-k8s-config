@@ -32,6 +32,11 @@ server:
     main:
       containers:
         main:
+          env:
+            # Bind IPv4 explicitly on server only: with the default "::" host,
+            # the OTel metrics exporter in v3.4.2 builds an invalid URL and
+            # returns 400 on :8081/:8082 (immich-app/immich#33466).
+            IMMICH_HOST: "0.0.0.0"
           probes:
             startup:
               enabled: true
