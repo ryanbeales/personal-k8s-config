@@ -26,7 +26,7 @@ spec:
           containers:
             - name: terminated-pod-cleanup
               # renovate: datasource=docker depname=portainer/kubectl-shell versioning=semver
-              image: portainer/kubectl-shell:3.1.0
+              image: portainer/kubectl-shell:3.2.0
               imagePullPolicy: IfNotPresent
               command:
                 - /bin/bash
