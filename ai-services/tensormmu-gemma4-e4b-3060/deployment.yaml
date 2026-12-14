@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: v0.6.10-9febc33
+        tensormmu.dev/release: v0.6.11-eae25a0
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-e4b-3060
     spec:
@@ -34,6 +34,8 @@ spec:
           env:
             - name: TMMU_MODEL
               value: "google/gemma-4-E4B-it"
+            - name: TMMU_VM_MODE
+              value: "all_resident"
             - name: TMMU_DRAFT_MODE
               value: "pld_only"
             - name: TMMU_KV_CACHE_DTYPE
