@@ -1,0 +1,3 @@
+argocd:
+  name: tensormmu-qwen4-5060ti
+  namespace: llama
