@@ -46,7 +46,7 @@ kubectl create secret generic openai-secret -n litellm \
 
 - **OpenAI**: `gpt-6-luna` (alias `luna` - cheapest, $0.10/M in, $0.50/M out), `gpt-6-sol` (alias `sol`)
 - **Gemini**: `gemini-3.7-flash` (alias `gemini-3.7`), `gemini-3.8-flash` (alias `gemini-3.8`), `gemini-4-hydrogen` (alias `gemini-hydrogen`)
-- **Local LLMs**: `tensormmu-qwen3-next-80b`, `qwen3-next-80b`, `llama-gemma4-26b-iq2`, `assistant-e3b`, `gemma-4-E4B`, `llama-lfm3-1.7b`, `lfm3-1.7b`
+- **Local LLMs**: `qwen4-35b-a3b`, `tensormmu-qwen3-next-80b`, `qwen3-next-80b`, `gemma-4-26b-a4b`, `tensormmu-qwen4-5060ti`, `assistant-e3b`, `gemma-4-E4B`, `llama-lfm3-1.7b`, `lfm3-1.7b`
 - **Speech-to-Text**: `faster-whisper`
 - **Text-to-Speech**: `kokoro`
 - **Routing Groups**: `agent`, `vision`, `assistant`, `code`, `stt`, `tts`
