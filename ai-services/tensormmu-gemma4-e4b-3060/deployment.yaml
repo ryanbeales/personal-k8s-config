@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tensormmu-gemma4-e4b-3060
+  namespace: llama
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tensormmu-gemma4-e4b-3060
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        tensormmu.dev/release: v0.6.9-c466f48
+      labels:
+        app.kubernetes.io/name: tensormmu-gemma4-e4b-3060
+    spec:
+      runtimeClassName: nvidia
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-GeForce-RTX-3060
+      containers:
+        - name: tensormmu
+          # renovate: datasource=docker depname=ghcr.io/ryanbeales/tensormmu versioning=loose
+          image: ghcr.io/ryanbeales/tensormmu:latest
+          imagePullPolicy: Always
+          args:
+            - "--host"
+            - "0.0.0.0"
+            - "--port"
+            - "8000"
+            - "--fail-livez-on-error"
+          env:
+            - name: TMMU_MODEL
+              value: "google/gemma-4-E4B-it"
+            - name: TMMU_DRAFT_MODE
+              value: "pld_only"
+            - name: TMMU_KV_CACHE_DTYPE
+              value: "int4"
+            - name: TMMU_DEFAULT_MAX_TOKENS
+              value: "16384"
+            - name: TMMU_THINKING_BUDGET
+              value: "4096"
+            - name: TMMU_CPU_EMBED
+              value: "1"
+            - name: TMMU_PREFIX_CACHE_RAM_MB
+              value: "512"
+            - name: TMMU_MAX_BATCH_SIZE
+              value: "2"
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: "max_split_size_mb:128,garbage_collection_threshold:0.75"
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token-secret
+                  key: token
+                  optional: true
+            - name: HUGGING_FACE_HUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token-secret
+                  key: token
+                  optional: true
+          resources:
+            limits:
+              nvidia.com/gpu: "1"
+            requests:
+              nvidia.com/gpu: "1"
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 720
+          volumeMounts:
+            - name: models-volume
+              mountPath: /models
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: models-volume
+          persistentVolumeClaim:
+            claimName: tensormmu-gemma4-e4b-3060-nfs-pvc
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
