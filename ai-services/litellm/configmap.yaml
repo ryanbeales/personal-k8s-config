@@ -35,12 +35,20 @@ data:
           api_key: "sk-no-key"
           max_parallel_requests: 2
           allowed_openai_params: ["reasoning_effort"]
-      - model_name: llama-gemma4-26b-iq2
+      - model_name: gemma-4-26b-a4b
         litellm_params:
-          model: openai/gemma-4-26B-A4B-it-UD-IQ2_M.gguf
-          api_base: http://llama-gemma4-26b-iq2.llama.svc.cluster.local:8000/v1
+          model: openai/gemma-4-26B-A4B-it
+          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 2
+          allowed_openai_params: ["reasoning_effort"]
+      - model_name: tensormmu-qwen4-5060ti
+        litellm_params:
+          model: openai/gemma-4-26B-A4B-it
+          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
+          api_key: "sk-no-key"
+          max_parallel_requests: 2
+          allowed_openai_params: ["reasoning_effort"]
       - model_name: assistant-e3b
         litellm_params:
           model: openai/gemma-4-E4B_q4_0-it.gguf
@@ -118,7 +126,7 @@ data:
 
       # Routing Groups (Aliases)
       
-      # "agent" group: Hermes & general agents (4090 TensorMMU Qwen3.8-Flash-Next instance)
+      # "agent" group: Hermes & general agents (4090 TensorMMU Qwen4-35B-A3B instance)
       - model_name: agent
         litellm_params:
           model: openai/Qwen4-35B-A3B
@@ -126,21 +134,23 @@ data:
           api_key: "sk-no-key"
           allowed_openai_params: ["reasoning_effort"]
 
-      # "vision" group: Frigate camera descriptions (5060 Ti Gemma 4 26B MoE instance, vision enabled)
+      # "vision" group: Frigate camera descriptions (5060 Ti TensorMMU Gemma 4 26B MoE instance, vision enabled)
       - model_name: vision
         litellm_params:
-          model: openai/gemma-4-26B-A4B-it-UD-IQ2_M.gguf
-          api_base: http://llama-gemma4-26b-iq2.llama.svc.cluster.local:8000/v1
+          model: openai/gemma-4-26B-A4B-it
+          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
+          allowed_openai_params: ["reasoning_effort"]
 
-      # "assistant" group: Home Assistant voice assistant (5060 Ti Gemma 4 26B MoE instance)
+      # "assistant" group: Home Assistant voice assistant (5060 Ti TensorMMU Gemma 4 26B MoE instance)
       - model_name: assistant
         litellm_params:
-          model: openai/gemma-4-26B-A4B-it-UD-IQ2_M.gguf
-          api_base: http://llama-gemma4-26b-iq2.llama.svc.cluster.local:8000/v1
+          model: openai/gemma-4-26B-A4B-it
+          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
+          allowed_openai_params: ["reasoning_effort"]
 
-      # "code" group: Coding & developer tasks (4090 TensorMMU Qwen3.8-Flash-Next instance)
+      # "code" group: Coding & developer tasks (4090 TensorMMU Qwen4-35B-A3B instance)
       - model_name: code
         litellm_params:
           model: openai/Qwen4-35B-A3B
@@ -173,7 +183,7 @@ data:
         - {"agent": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"vision": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"assistant": ["assistant-e3b", "gemini-4-hydrogen"]}
-        - {"code": ["llama-gemma4-26b-iq2", "gemini-4-hydrogen"]}
+        - {"code": ["gemma-4-26b-a4b", "gemini-4-hydrogen"]}
 
     litellm_settings:
       drop_params: true
