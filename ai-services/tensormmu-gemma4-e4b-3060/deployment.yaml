@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: v0.6.9-c466f48
+        tensormmu.dev/release: v0.6.10-9febc33
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-e4b-3060
     spec:
