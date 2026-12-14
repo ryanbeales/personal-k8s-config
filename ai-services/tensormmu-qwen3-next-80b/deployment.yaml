@@ -12,6 +12,8 @@ spec:
     type: Recreate
   template:
     metadata:
+      annotations:
+        tensormmu.dev/release: "v0.6.8-963699a"
       labels:
         app.kubernetes.io/name: tensormmu-qwen3-next-80b
     spec:
