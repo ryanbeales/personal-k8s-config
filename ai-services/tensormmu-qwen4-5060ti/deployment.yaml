@@ -44,8 +44,6 @@ spec:
               value: "6144"
             - name: TMMU_L1_BITS
               value: "3"
-            - name: TMMU_TLB_SLOTS
-              value: "82"
             - name: TMMU_KV_CACHE_DTYPE
               value: "int4"
             - name: TMMU_CPU_EMBED
