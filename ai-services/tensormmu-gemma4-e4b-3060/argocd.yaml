@@ -1,3 +1,0 @@
-argocd:
-  name: tensormmu-gemma4-e4b-3060
-  namespace: llama

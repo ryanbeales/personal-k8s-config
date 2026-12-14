@@ -1,12 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tensormmu-qwen4-5060ti
+  name: tensormmu-gemma4-26b-a4b
   namespace: llama
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: tensormmu-qwen4-5060ti
+      app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
   replicas: 1
   strategy:
     type: Recreate
@@ -15,7 +15,7 @@ spec:
       annotations:
         tensormmu.dev/release: "v0.6.8-963699a"
       labels:
-        app.kubernetes.io/name: tensormmu-qwen4-5060ti
+        app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
       runtimeClassName: nvidia
       nodeSelector:
@@ -108,7 +108,7 @@ spec:
       volumes:
         - name: models-volume
           persistentVolumeClaim:
-            claimName: tensormmu-qwen4-5060ti-nfs-pvc
+            claimName: tensormmu-gemma4-26b-a4b-nfs-pvc
         - name: dshm
           emptyDir:
             medium: Memory

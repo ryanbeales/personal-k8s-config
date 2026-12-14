@@ -10,63 +10,49 @@ data:
       - model_name: qwen4-35b-a3b
         litellm_params:
           model: openai/Qwen4-35B-A3B
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-qwen4-35b-a3b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
-      - model_name: qwen3.8-flash-next
+      - model_name: tensormmu-qwen4-35b-a3b
         litellm_params:
           model: openai/Qwen4-35B-A3B
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
-          api_key: "sk-no-key"
-          max_parallel_requests: 4
-          allowed_openai_params: ["reasoning_effort"]
-      - model_name: tensormmu-qwen3-next-80b
-        litellm_params:
-          model: openai/Qwen4-35B-A3B
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
-          api_key: "sk-no-key"
-          max_parallel_requests: 4
-          allowed_openai_params: ["reasoning_effort"]
-      - model_name: qwen3-next-80b
-        litellm_params:
-          model: openai/Qwen4-35B-A3B
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-qwen4-35b-a3b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
       - model_name: gemma-4-26b-a4b
         litellm_params:
           model: openai/gemma-4-26B-A4B-it
-          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-26b-a4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
-      - model_name: tensormmu-qwen4-5060ti
+      - model_name: tensormmu-gemma4-26b-a4b
         litellm_params:
           model: openai/gemma-4-26B-A4B-it
-          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-26b-a4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
       - model_name: assistant-e3b
         litellm_params:
           model: openai/gemma-4-E4B-it
-          api_base: http://tensormmu-gemma4-e4b-3060.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-e4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
       - model_name: gemma-4-E4B
         litellm_params:
           model: openai/gemma-4-E4B-it
-          api_base: http://tensormmu-gemma4-e4b-3060.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-e4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
-      - model_name: tensormmu-gemma4-e4b-3060
+      - model_name: tensormmu-gemma4-e4b
         litellm_params:
           model: openai/gemma-4-E4B-it
-          api_base: http://tensormmu-gemma4-e4b-3060.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-e4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
@@ -127,7 +113,7 @@ data:
       - model_name: agent
         litellm_params:
           model: openai/Qwen4-35B-A3B
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-qwen4-35b-a3b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
@@ -136,7 +122,7 @@ data:
       - model_name: vision
         litellm_params:
           model: openai/gemma-4-26B-A4B-it
-          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-26b-a4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
@@ -145,7 +131,7 @@ data:
       - model_name: assistant
         litellm_params:
           model: openai/gemma-4-26B-A4B-it
-          api_base: http://tensormmu-qwen4-5060ti.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-gemma4-26b-a4b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
@@ -154,7 +140,7 @@ data:
       - model_name: code
         litellm_params:
           model: openai/Qwen4-35B-A3B
-          api_base: http://tensormmu-qwen3-next-80b.llama.svc.cluster.local:8000/v1
+          api_base: http://tensormmu-qwen4-35b-a3b.llama.svc.cluster.local:8000/v1
           api_key: "sk-no-key"
           max_parallel_requests: 4
           allowed_openai_params: ["reasoning_effort"]
