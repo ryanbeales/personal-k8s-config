@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tensormmu-gemma4-e4b-3060-nfs-pvc
+  namespace: llama
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: crobasaurusrex-nfs
+  resources:
+    requests:
+      storage: 64Gi
