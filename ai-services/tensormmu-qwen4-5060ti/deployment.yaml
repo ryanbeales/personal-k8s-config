@@ -31,11 +31,11 @@ spec:
             - "--fail-livez-on-error"
           env:
             - name: TMMU_MODEL
-              value: "Qwen/Qwen4-35B-A3B"
+              value: "google/gemma-4-26B-A4B-it"
             - name: TMMU_DRAFT_MODE
               value: "dflash"
             - name: TMMU_DFLASH_MODEL
-              value: "incoai/Qwen4-35B-A3B-DFlash2"
+              value: "z-lab/gemma-4-26B-A4B-it-DFlash"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
             - name: TMMU_DEFAULT_MAX_TOKENS
