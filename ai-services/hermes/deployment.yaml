@@ -70,6 +70,13 @@ spec:
               /opt/hermes/.venv/bin/hermes config set agent.intent_ack_continuation true
               /opt/hermes/.venv/bin/hermes config set agent.execution_guidance true
 
+              # Route all auxiliary tasks through LiteLLM's "agent" model
+              for task in vision compression skills_hub approval mcp title_generation tts_audio_tags triage_specifier kanban_decomposer profile_describer curator monitor web_extract session_search; do
+                /opt/hermes/.venv/bin/hermes config set "auxiliary.${task}.provider" custom
+                /opt/hermes/.venv/bin/hermes config set "auxiliary.${task}.model" agent
+                /opt/hermes/.venv/bin/hermes config set "auxiliary.${task}.base_url" http://litellm.litellm.svc.cluster.local:4000/v1
+              done
+
               # Clear stale WebUI model cache so model.default changes take effect immediately
               rm -f /opt/data/webui/models_cache.json
 
