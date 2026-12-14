@@ -1,25 +1,30 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tensormmu-gemma4-e4b-3060
+  name: tensormmu-qwen4-35b-a3b
   namespace: llama
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: tensormmu-gemma4-e4b-3060
+      app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
   replicas: 1
   strategy:
     type: Recreate
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: v0.6.13-b55f57b
+        tensormmu.dev/release: "v0.6.8-963699a"
       labels:
-        app.kubernetes.io/name: tensormmu-gemma4-e4b-3060
+        app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
       runtimeClassName: nvidia
       nodeSelector:
-        nvidia.com/gpu.product: NVIDIA-GeForce-RTX-3060
+        kubernetes.io/hostname: crobputer
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: crobputer
+          effect: NoSchedule
       containers:
         - name: tensormmu
           # renovate: datasource=docker depname=ghcr.io/ryanbeales/tensormmu versioning=loose
@@ -33,25 +38,35 @@ spec:
             - "--fail-livez-on-error"
           env:
             - name: TMMU_MODEL
-              value: "google/gemma-4-E4B-it"
-            - name: TMMU_VM_MODE
-              value: "all_resident"
+              value: "Qwen/Qwen4-35B-A3B"
             - name: TMMU_DRAFT_MODE
-              value: "pld_only"
-            - name: TMMU_KV_CACHE_DTYPE
-              value: "int4"
+              value: "dflash"
+            - name: TMMU_DFLASH_MODEL
+              value: "incoai/Qwen4-35B-A3B-DFlash2"
+            - name: TMMU_GDN_IN_PROJ_DTYPE
+              value: "bf16"
             - name: TMMU_DEFAULT_MAX_TOKENS
-              value: "16384"
+              value: "32768"
             - name: TMMU_THINKING_BUDGET
-              value: "4096"
+              value: "6144"
+            - name: TMMU_L1_BITS
+              value: "3"
+            - name: TMMU_TLB_SLOTS
+              value: "256"
             - name: TMMU_CPU_EMBED
               value: "1"
-            - name: TMMU_PREFIX_CACHE_RAM_MB
-              value: "512"
-            - name: TMMU_MAX_BATCH_SIZE
+            - name: TMMU_MTP_WARM_K
               value: "2"
+            - name: TMMU_MTP_MIN_CONF
+              value: "0.55"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "max_split_size_mb:128,garbage_collection_threshold:0.75"
+            - name: TMMU_L2_WINA_BITS
+              value: "3"
+            - name: TMMU_L2_WINA_RATIO
+              value: "0.50"
+            - name: TMMU_COLD_DROP_WEIGHT
+              value: "0.0"
             - name: HF_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -72,6 +87,8 @@ spec:
           ports:
             - name: http
               containerPort: 8000
+          # Liveness succeeds immediately (200 OK) while background download/compile runs,
+          # and returns 500 only if bootstrap hits an unrecoverable error (--fail-livez-on-error).
           livenessProbe:
             httpGet:
               path: /livez
@@ -79,6 +96,8 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 15
             failureThreshold: 3
+          # Readiness stays 503 while downloading/compiling/loading so Kubernetes Service
+          # holds traffic until the cartridge is warm in GPU VRAM + L2 Zero-Copy RAM.
           readinessProbe:
             httpGet:
               path: /readyz
@@ -94,8 +113,8 @@ spec:
       volumes:
         - name: models-volume
           persistentVolumeClaim:
-            claimName: tensormmu-gemma4-e4b-3060-nfs-pvc
+            claimName: tensormmu-qwen4-35b-a3b-local-pvc
         - name: dshm
           emptyDir:
             medium: Memory
-            sizeLimit: 1Gi
+            sizeLimit: 8Gi
