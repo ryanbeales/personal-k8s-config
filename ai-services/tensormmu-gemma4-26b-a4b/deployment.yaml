@@ -47,7 +47,7 @@ spec:
             - name: TMMU_L1_BITS
               value: "3"
             - name: TMMU_TLB_SLOTS
-              value: "84"
+              value: "76"
             - name: TMMU_SHARED_MLP_DTYPE
               value: "int4"
             - name: TMMU_KV_CACHE_DTYPE
