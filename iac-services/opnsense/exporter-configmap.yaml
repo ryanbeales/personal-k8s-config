@@ -1,0 +1,190 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opnsense-exporter-script
+  namespace: crossplane-system
+  labels:
+    app.kubernetes.io/name: opnsense-exporter
+data:
+  exporter.py: |
+    #!/usr/bin/env python3
+    import base64
+    import json
+    import os
+    import re
+    import ssl
+    import sys
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    OPNSENSE_URL = os.environ.get("OPNSENSE_URL", "https://10.0.0.1").rstrip("/")
+    API_KEY = os.environ["OPNSENSE_API_KEY"]
+    API_SECRET = os.environ["OPNSENSE_API_SECRET"]
+    PORT = int(os.environ.get("PORT", "9101"))
+    TIMEOUT = float(os.environ.get("SCRAPE_TIMEOUT", "10"))
+
+    AUTH_HEADER = "Basic " + base64.b64encode(f"{API_KEY}:{API_SECRET}".encode()).decode()
+    SSL_CTX = ssl._create_unverified_context()
+    FLOAT_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
+
+
+    def escape_label(val: str) -> str:
+        return str(val).strip().replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+    def format_labels(labels: dict) -> str:
+        inner = ",".join(f'{k}="{escape_label(v)}"' for k, v in labels.items())
+        return f"{{{inner}}}"
+
+
+    def fetch_json(path: str):
+        req = urllib.request.Request(
+            f"{OPNSENSE_URL}{path}",
+            headers={"Authorization": AUTH_HEADER, "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=TIMEOUT, context=SSL_CTX) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+
+    def parse_first_float(val):
+        if val is None:
+            return None
+        m = FLOAT_RE.search(str(val))
+        return float(m.group(0)) if m else None
+
+
+    def collect_metrics() -> str:
+        lines = []
+        up = 1
+        iface_names = {}
+        iface_cfg = {}
+        sys_temps = []
+
+        try:
+            iface_names = fetch_json("/api/diagnostics/interface/getInterfaceNames") or {}
+            iface_cfg = fetch_json("/api/diagnostics/interface/getInterfaceConfig") or {}
+            sys_temps = fetch_json("/api/diagnostics/system/systemTemperature") or []
+        except Exception as exc:
+            print(f"Scrape error: {exc}", file=sys.stderr, flush=True)
+            up = 0
+
+        lines.append("# HELP opnsense_up Whether the OPNsense API scrape succeeded (1 = up, 0 = down).")
+        lines.append("# TYPE opnsense_up gauge")
+        lines.append(f"opnsense_up {up}")
+
+        if not up:
+            return "\n".join(lines) + "\n"
+
+        # Interface status
+        lines.append("# HELP opnsense_interface_up Physical interface link status (1 = active, 0 = down).")
+        lines.append("# TYPE opnsense_interface_up gauge")
+        for dev, info in iface_cfg.items():
+            if not isinstance(info, dict) or not info.get("is_physical"):
+                continue
+            desc = iface_names.get(dev, dev)
+            status_val = 1 if info.get("status") == "active" else 0
+            lines.append(f"opnsense_interface_up{format_labels({'interface': dev, 'description': desc})} {status_val}")
+
+        # SFP transceiver metrics
+        sfp_temp, sfp_volt, sfp_rx_mw, sfp_rx_dbm, sfp_tx_bias = [], [], [], [], []
+        for dev, info in iface_cfg.items():
+            if not isinstance(info, dict):
+                continue
+            sfp = info.get("sfp")
+            if not isinstance(sfp, dict):
+                continue
+            labels = format_labels({
+                "interface": dev,
+                "description": iface_names.get(dev, dev),
+                "vendor": sfp.get("vendor", ""),
+                "part_number": sfp.get("part_number", ""),
+                "serial": sfp.get("serial_number", ""),
+            })
+            t = parse_first_float(sfp.get("temperature"))
+            if t is not None:
+                sfp_temp.append(f"opnsense_sfp_temperature_celsius{labels} {t}")
+            v = parse_first_float(sfp.get("voltage"))
+            if v is not None:
+                sfp_volt.append(f"opnsense_sfp_voltage_volts{labels} {v}")
+            rx = str(sfp.get("lane_1_rx_power", ""))
+            rx_nums = FLOAT_RE.findall(rx)
+            if len(rx_nums) >= 1:
+                sfp_rx_mw.append(f"opnsense_sfp_rx_power_mw{labels} {float(rx_nums[0])}")
+            if len(rx_nums) >= 2:
+                sfp_rx_dbm.append(f"opnsense_sfp_rx_power_dbm{labels} {float(rx_nums[1])}")
+            bias = parse_first_float(sfp.get("lane_1_tx_bias"))
+            if bias is not None:
+                sfp_tx_bias.append(f"opnsense_sfp_tx_bias_ma{labels} {bias}")
+
+        if sfp_temp:
+            lines.append("# HELP opnsense_sfp_temperature_celsius SFP/SFP+ transceiver temperature in Celsius.")
+            lines.append("# TYPE opnsense_sfp_temperature_celsius gauge")
+            lines.extend(sfp_temp)
+        if sfp_volt:
+            lines.append("# HELP opnsense_sfp_voltage_volts SFP/SFP+ transceiver supply voltage in Volts.")
+            lines.append("# TYPE opnsense_sfp_voltage_volts gauge")
+            lines.extend(sfp_volt)
+        if sfp_rx_mw:
+            lines.append("# HELP opnsense_sfp_rx_power_mw SFP/SFP+ lane 1 RX optical/electrical power in mW.")
+            lines.append("# TYPE opnsense_sfp_rx_power_mw gauge")
+            lines.extend(sfp_rx_mw)
+        if sfp_rx_dbm:
+            lines.append("# HELP opnsense_sfp_rx_power_dbm SFP/SFP+ lane 1 RX power in dBm.")
+            lines.append("# TYPE opnsense_sfp_rx_power_dbm gauge")
+            lines.extend(sfp_rx_dbm)
+        if sfp_tx_bias:
+            lines.append("# HELP opnsense_sfp_tx_bias_ma SFP/SFP+ lane 1 TX bias current in mA.")
+            lines.append("# TYPE opnsense_sfp_tx_bias_ma gauge")
+            lines.extend(sfp_tx_bias)
+
+        # System / CPU / ACPI thermal zone temperatures
+        sys_temp_lines = []
+        if isinstance(sys_temps, list):
+            for item in sys_temps:
+                if not isinstance(item, dict):
+                    continue
+                t = parse_first_float(item.get("temperature"))
+                if t is None:
+                    continue
+                labels = format_labels({
+                    "device": item.get("device", "unknown"),
+                    "type": item.get("type", "unknown"),
+                })
+                sys_temp_lines.append(f"opnsense_system_temperature_celsius{labels} {t}")
+
+        if sys_temp_lines:
+            lines.append("# HELP opnsense_system_temperature_celsius OPNsense system/CPU/ACPI temperature in Celsius.")
+            lines.append("# TYPE opnsense_system_temperature_celsius gauge")
+            lines.extend(sys_temp_lines)
+
+        return "\n".join(lines) + "\n"
+
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/healthz":
+                body = b"ok\n"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path == "/metrics":
+                body = collect_metrics().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_message(self, format, *args):
+            return
+
+
+    if __name__ == "__main__":
+        server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+        print(f"opnsense-exporter listening on :{PORT}", flush=True)
+        server.serve_forever()

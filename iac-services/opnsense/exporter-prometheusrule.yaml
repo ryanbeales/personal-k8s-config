@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: opnsense-alerts
+  namespace: crossplane-system
+  labels:
+    app.kubernetes.io/name: opnsense-exporter
+spec:
+  groups:
+    - name: opnsense.temperature
+      rules:
+        - alert: OPNsenseSFPTemperatureHigh
+          expr: opnsense_sfp_temperature_celsius >= 68
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "OPNsense SFP+ transceiver {{ $labels.interface }} ({{ $labels.description }}) temperature high"
+            description: "SFP+ transceiver {{ $labels.part_number }} on {{ $labels.interface }} ({{ $labels.description }}) is at {{ printf \"%.1f\" $value }}°C (threshold: 68°C, commercial max: 70°C)."
+        - alert: OPNsenseSystemTemperatureHigh
+          expr: opnsense_system_temperature_celsius >= 68
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "OPNsense system temperature {{ $labels.device }} high"
+            description: "OPNsense thermal sensor {{ $labels.device }} ({{ $labels.type }}) is at {{ printf \"%.1f\" $value }}°C (threshold: 68°C)."
+        - alert: OPNsenseUnreachable
+          expr: opnsense_up == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "OPNsense API unreachable"
+            description: "opnsense-exporter has been unable to reach https://10.0.0.1 for 2 minutes."

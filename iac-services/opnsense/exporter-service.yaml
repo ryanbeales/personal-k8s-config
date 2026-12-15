@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opnsense-exporter
+  namespace: crossplane-system
+  labels:
+    app.kubernetes.io/name: opnsense-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: opnsense-exporter
+  ports:
+    - name: metrics
+      port: 9101
+      targetPort: metrics
+      protocol: TCP
