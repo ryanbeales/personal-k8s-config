@@ -1,6 +1,34 @@
 config:
   clients:
     - url: http://loki.loki-stack.svc:3100/loki/api/v1/push
+  snippets:
+    extraScrapeConfigs: |
+      - job_name: syslog
+        syslog:
+          listen_address: 0.0.0.0:1514
+          idle_timeout: 60s
+          label_structured_data: false
+          use_incoming_timestamp: true
+          labels:
+            job: syslog
+        relabel_configs:
+          - source_labels: ['__syslog_message_hostname']
+            target_label: 'host'
+          - source_labels: ['__syslog_message_app_name']
+            target_label: 'app'
+          - source_labels: ['__syslog_message_severity']
+            target_label: 'level'
+          - source_labels: ['__syslog_message_facility']
+            target_label: 'facility'
+
+extraPorts:
+  syslog:
+    name: tcp-syslog
+    containerPort: 1514
+    protocol: TCP
+    service:
+      type: LoadBalancer
+      port: 1514
 
 tolerations:
   - key: node-role.kubernetes.io/master

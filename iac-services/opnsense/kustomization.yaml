@@ -4,4 +4,9 @@ resources:
   - providerconfig.yaml
   - certificate.yaml
   - workspace.yaml
+  - exporter-configmap.yaml
+  - exporter-deployment.yaml
+  - exporter-service.yaml
+  - exporter-servicemonitor.yaml
+  - exporter-prometheusrule.yaml
 
