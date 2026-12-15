@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opnsense-community-exporter
+  namespace: crossplane-system
+  labels:
+    app.kubernetes.io/name: opnsense-community-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opnsense-community-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opnsense-community-exporter
+    spec:
+      containers:
+        - name: opnsense-exporter
+          # renovate: datasource=github-releases depName=AthennaMind/opnsense-exporter versioning=semver
+          image: ghcr.io/athennamind/opnsense-exporter:v0.0.23
+          args:
+            - --opnsense.protocol=https
+            - --opnsense.address=10.0.0.1
+            - --opnsense.insecure
+            - --exporter.instance-label=opnsense
+            - --web.listen-address=:8080
+          ports:
+            - name: metrics
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: OPNSENSE_EXPORTER_OPS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: opnsense-creds
+                  key: api-key
+            - name: OPNSENSE_EXPORTER_OPS_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: opnsense-creds
+                  key: api-secret
+          livenessProbe:
+            httpGet:
+              path: /
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
