@@ -9,4 +9,8 @@ resources:
   - exporter-service.yaml
   - exporter-servicemonitor.yaml
   - exporter-prometheusrule.yaml
+  - community-exporter-deployment.yaml
+  - community-exporter-service.yaml
+  - community-exporter-servicemonitor.yaml
+  - dashboard-configmap.yaml
 
