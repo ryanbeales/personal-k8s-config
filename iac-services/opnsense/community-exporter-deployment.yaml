@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: opnsense-exporter
-          # renovate: datasource=github-releases depName=AthennaMind/opnsense-exporter versioning=semver
-          image: ghcr.io/athennamind/opnsense-exporter:v0.0.23
+          # renovate: datasource=docker depName=ghcr.io/athennamind/opnsense-exporter versioning=semver
+          image: ghcr.io/athennamind/opnsense-exporter:0.0.23
           args:
             - --opnsense.protocol=https
             - --opnsense.address=10.0.0.1
