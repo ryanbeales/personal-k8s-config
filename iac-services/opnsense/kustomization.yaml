@@ -13,4 +13,5 @@ resources:
   - community-exporter-service.yaml
   - community-exporter-servicemonitor.yaml
   - dashboard-configmap.yaml
+  - temperature-dashboard-configmap.yaml
 
