@@ -27,6 +27,11 @@ spec:
             - |
               sysctl -w fs.inotify.max_user_watches=524288
               sysctl -w fs.inotify.max_user_instances=8192
+              # Keep contiguous kernel memory available for NFSv4 mounts and prevent
+              # severe page fragmentation (e.g. "mount.nfs: Cannot allocate memory").
+              sysctl -w vm.min_free_kbytes=524288
+              sysctl -w vm.watermark_scale_factor=150
+              sysctl -w vm.compaction_proactiveness=40
           securityContext:
             privileged: true
       containers:
