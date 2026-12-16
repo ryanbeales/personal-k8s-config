@@ -66,6 +66,22 @@ data:
           model: openai/tts-1
           api_base: http://kokoro.kokoro.svc.cluster.local:8880/v1
           api_key: "sk-no-key"
+      - model_name: sana-sprint-0.6b
+        litellm_params:
+          model: openai/sana-sprint-0.6b
+          api_base: http://sana-sprint.sana-sprint.svc.cluster.local:8000/v1
+          api_key: "sk-no-key"
+          max_parallel_requests: 1
+        model_info:
+          mode: image_generation
+      - model_name: sana-sprint
+        litellm_params:
+          model: openai/sana-sprint-0.6b
+          api_base: http://sana-sprint.sana-sprint.svc.cluster.local:8000/v1
+          api_key: "sk-no-key"
+          max_parallel_requests: 1
+        model_info:
+          mode: image_generation
       - model_name: gemini-3.7-flash
         litellm_params:
           model: gemini/gemini-3.7-flash
@@ -163,6 +179,16 @@ data:
           model: openai/tts-1
           api_base: http://kokoro.kokoro.svc.cluster.local:8880/v1
           api_key: "sk-no-key"
+
+      # "image" group: Image generation (RTX 3060 SANA-Sprint 0.6B instance)
+      - model_name: image
+        litellm_params:
+          model: openai/sana-sprint-0.6b
+          api_base: http://sana-sprint.sana-sprint.svc.cluster.local:8000/v1
+          api_key: "sk-no-key"
+          max_parallel_requests: 1
+        model_info:
+          mode: image_generation
 
     router_settings:
       routing_strategy: "latency-based-routing"
