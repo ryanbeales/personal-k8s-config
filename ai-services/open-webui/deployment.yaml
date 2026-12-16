@@ -54,6 +54,33 @@ spec:
               value: searxng
             - name: SEARXNG_QUERY_URL
               value: http://searxng.searxng.svc.cluster.local:8080/search?q=<query>
+            # Ensure GitOps env vars remain authoritative over stale SQLite config defaults
+            - name: ENABLE_PERSISTENT_CONFIG
+              value: "false"
+            # Image generation via LiteLLM ("image" -> SANA-Sprint 0.6B on RTX 3060)
+            - name: ENABLE_IMAGE_GENERATION
+              value: "true"
+            - name: IMAGE_GENERATION_ENGINE
+              value: "openai"
+            - name: IMAGES_OPENAI_API_BASE_URL
+              value: "http://litellm.litellm.svc.cluster.local:4000/v1"
+            - name: IMAGES_OPENAI_API_KEY
+              value: "sk-no-key"
+            - name: IMAGE_GENERATION_MODEL
+              value: "image"
+            - name: IMAGE_SIZE
+              value: "1024x1024"
+            # Text-to-Speech via LiteLLM ("tts-1" -> Kokoro on RTX 5060 Ti)
+            - name: AUDIO_TTS_ENGINE
+              value: "openai"
+            - name: AUDIO_TTS_OPENAI_API_BASE_URL
+              value: "http://litellm.litellm.svc.cluster.local:4000/v1"
+            - name: AUDIO_TTS_OPENAI_API_KEY
+              value: "sk-no-key"
+            - name: AUDIO_TTS_MODEL
+              value: "tts-1"
+            - name: AUDIO_TTS_VOICE
+              value: "alloy"
           ports:
             - name: open-webui
               containerPort: 8080

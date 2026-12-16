@@ -32,6 +32,10 @@ spec:
           env:
             - name: HERMES_HOME
               value: "/opt/data"
+            - name: LITELLM_API_KEY
+              value: "sk-no-key"
+            - name: VOICE_TOOLS_OPENAI_KEY
+              value: "sk-no-key"
           command:
             - sh
             - -c
@@ -76,6 +80,19 @@ spec:
                 /opt/hermes/.venv/bin/hermes config set "auxiliary.${task}.model" agent
                 /opt/hermes/.venv/bin/hermes config set "auxiliary.${task}.base_url" http://litellm.litellm.svc.cluster.local:4000/v1
               done
+
+              # Route image generation through LiteLLM's "image" model (SANA-Sprint 0.6B)
+              /opt/hermes/.venv/bin/hermes config set image_gen.provider openai
+              /opt/hermes/.venv/bin/hermes config set image_gen.openai.base_url http://litellm.litellm.svc.cluster.local:4000/v1
+              /opt/hermes/.venv/bin/hermes config set image_gen.openai.model image
+              /opt/hermes/.venv/bin/hermes config set image_gen.openai.key_env LITELLM_API_KEY
+
+              # Route text-to-speech through LiteLLM's "tts-1" model (Kokoro)
+              /opt/hermes/.venv/bin/hermes config set tts.provider openai
+              /opt/hermes/.venv/bin/hermes config set tts.openai.base_url http://litellm.litellm.svc.cluster.local:4000/v1
+              /opt/hermes/.venv/bin/hermes config set tts.openai.model tts-1
+              /opt/hermes/.venv/bin/hermes config set tts.openai.voice alloy
+              /opt/hermes/.venv/bin/hermes config set tts.openai.api_key sk-no-key
 
               # Clear stale WebUI model cache so model.default changes take effect immediately
               rm -f /opt/data/webui/models_cache.json
@@ -174,6 +191,10 @@ spec:
           env:
             - name: HERMES_HOME
               value: "/opt/data"
+            - name: LITELLM_API_KEY
+              value: "sk-no-key"
+            - name: VOICE_TOOLS_OPENAI_KEY
+              value: "sk-no-key"
             # Make optional python deps installed by the init container into
             # /opt/data/py-extra (NFS PVC) importable by the venv python.
             # Container env reaches the s6-supervised hermes processes.
