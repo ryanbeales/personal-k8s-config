@@ -23,6 +23,7 @@ data:
     from fastapi import FastAPI, HTTPException
     from fastapi.responses import JSONResponse
     from pydantic import BaseModel, ConfigDict, Field
+    from transformers import AutoModel, BitsAndBytesConfig
 
     logging.basicConfig(
         level=logging.INFO,
@@ -49,20 +50,40 @@ data:
 
     def _load_pipeline() -> None:
         try:
-            logger.info("Loading SanaSprintPipeline from %s ...", MODEL_ID)
+            logger.info("Loading 4-bit NF4 text_encoder and SanaSprintPipeline from %s ...", MODEL_ID)
             t0 = time.monotonic()
+            bnb_config = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch.bfloat16,
+                bnb_4bit_use_double_quant=True,
+            )
+            text_encoder = AutoModel.from_pretrained(
+                MODEL_ID,
+                subfolder="text_encoder",
+                quantization_config=bnb_config,
+                torch_dtype=torch.bfloat16,
+                device_map={"": 0},
+            )
             pipe = SanaSprintPipeline.from_pretrained(
                 MODEL_ID,
+                text_encoder=text_encoder,
                 torch_dtype=torch.bfloat16,
             )
             pipe.set_progress_bar_config(disable=True)
-            # Keep all components on CPU when idle so VRAM stays free for
-            # co-located workloads (e.g. tensormmu-gemma4-e4b on RTX 3060).
+            pipe.vae.enable_tiling(
+                tile_sample_min_width=512,
+                tile_sample_min_height=512,
+            )
+            # Keep transformer and VAE on CPU when idle; 4-bit text_encoder
+            # stays resident on CUDA (~2.3 GiB) for fast prompt encoding.
             state["pipe"] = pipe
             state["ready"] = True
+            vram_mib = torch.cuda.memory_allocated() / (1024 * 1024)
             logger.info(
-                "SanaSprintPipeline ready in %.1fs (idle VRAM: 0 MiB)",
+                "SanaSprintPipeline ready in %.1fs (resident VRAM: %.0f MiB)",
                 time.monotonic() - t0,
+                vram_mib,
             )
         except Exception as exc:
             logger.exception("Failed to load SanaSprintPipeline")
@@ -118,29 +139,24 @@ data:
 
         with generation_lock:
             t0 = time.monotonic()
-            # 1. Run Gemma-2-2B text encoder on CPU (0 MiB VRAM) so we never
-            #    contend with tensormmu-gemma4-e4b on the 12 GB RTX 3060.
-            with torch.inference_mode():
-                prompt_embeds, prompt_attention_mask = pipe.encode_prompt(
-                    prompt=req.prompt,
-                    device=torch.device("cpu"),
-                    num_images_per_prompt=req.n,
-                )
-
-            # 2. Temporarily detach text_encoder so pipe._execution_device
-            #    resolves to CUDA from transformer, then move transformer + VAE
-            #    to CUDA (~2.3 GiB weights, ~3.0-3.5 GiB peak VRAM).
-            text_encoder = pipe.text_encoder
-            pipe.text_encoder = None
             try:
+                # 1. Encode prompt on CUDA with 4-bit NF4 Gemma-2-2B (~0.1s).
+                with torch.inference_mode():
+                    prompt_embeds, prompt_attention_mask = pipe.encode_prompt(
+                        prompt=req.prompt,
+                        device=torch.device("cuda"),
+                        num_images_per_prompt=req.n,
+                    )
+
+                # 2. Run 2-step denoising with transformer on CUDA, outputting
+                #    latents so transformer and VAE never share VRAM at once.
                 pipe.transformer.to("cuda")
-                pipe.vae.to("cuda")
                 generator = None
                 if req.seed is not None:
                     generator = torch.Generator(device="cuda").manual_seed(req.seed)
 
                 with torch.inference_mode():
-                    result = pipe(
+                    latents = pipe(
                         prompt=None,
                         prompt_embeds=prompt_embeds.to(
                             device="cuda", dtype=torch.bfloat16
@@ -151,10 +167,25 @@ data:
                         num_inference_steps=steps,
                         guidance_scale=guidance,
                         generator=generator,
+                        output_type="latent",
+                    ).images
+
+                pipe.transformer.to("cpu")
+                del prompt_embeds, prompt_attention_mask
+                torch.cuda.empty_cache()
+
+                # 3. Decode latents with tiled DC-AE VAE on CUDA.
+                pipe.vae.to("cuda")
+                with torch.inference_mode():
+                    latents = latents.to(device="cuda", dtype=pipe.vae.dtype)
+                    decoded = pipe.vae.decode(
+                        latents / pipe.vae.config.scaling_factor,
+                        return_dict=False,
+                    )[0]
+                    images = pipe.image_processor.postprocess(
+                        decoded, output_type="pil"
                     )
-                    images = result.images
             finally:
-                pipe.text_encoder = text_encoder
                 pipe.transformer.to("cpu")
                 pipe.vae.to("cpu")
                 gc.collect()
