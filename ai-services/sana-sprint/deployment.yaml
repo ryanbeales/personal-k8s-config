@@ -1,0 +1,139 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sana-sprint
+  namespace: sana-sprint
+  labels:
+    app.kubernetes.io/name: sana-sprint
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sana-sprint
+  replicas: 1
+  # Recreate strategy avoids two pods contending for GPU VRAM during rollouts.
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sana-sprint
+    spec:
+      runtimeClassName: nvidia
+      # Co-locate on the RTX 3060 host alongside tensormmu-gemma4-e4b.
+      # Peak VRAM is kept to ~3-3.5 GiB (0 MiB idle) via CPU text encoding
+      # and on-demand CUDA offloading of transformer + VAE.
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-GeForce-RTX-3060
+      initContainers:
+        - name: install-deps
+          # renovate: datasource=docker depname=pytorch/pytorch versioning=loose
+          image: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              VENV_STAMP="sana-sprint-v1"
+              if [ -f /data/venv/.stamp ] && [ "$(cat /data/venv/.stamp)" = "$VENV_STAMP" ]; then
+                echo "Python venv already up to date ($VENV_STAMP)."
+                exit 0
+              fi
+              echo "Creating/updating persistent venv at /data/venv..."
+              python -m venv --system-site-packages /data/venv
+              /data/venv/bin/pip install --no-cache-dir --upgrade \
+                "diffusers>=0.33.0" \
+                "transformers>=4.49.0" \
+                "accelerate>=1.3.0" \
+                sentencepiece \
+                protobuf \
+                fastapi \
+                "uvicorn[standard]" \
+                pillow \
+                huggingface_hub \
+                hf_transfer
+              echo "$VENV_STAMP" > /data/venv/.stamp
+              echo "Dependencies installed."
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              memory: "4Gi"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: sana-sprint
+          # renovate: datasource=docker depname=pytorch/pytorch versioning=loose
+          image: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
+          command:
+            - /data/venv/bin/uvicorn
+            - server:app
+            - --app-dir
+            - /app
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+          env:
+            - name: HF_HOME
+              value: /data/hf-cache
+            - name: HF_HUB_ENABLE_HF_TRANSFER
+              value: "1"
+            - name: SANA_MODEL_ID
+              value: "Efficient-Large-Model/Sana_Sprint_0.6B_1024px_diffusers"
+            - name: SANA_MODEL_NAME
+              value: "sana-sprint-0.6b"
+            - name: SANA_DEFAULT_STEPS
+              value: "2"
+            - name: SANA_DEFAULT_GUIDANCE_SCALE
+              value: "4.5"
+            - name: PYTORCH_CUDA_ALLOC_CONF
+              value: "expandable_segments:True,max_split_size_mb:128"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "2Gi"
+              nvidia.com/gpu: "1"
+            limits:
+              memory: "12Gi"
+              nvidia.com/gpu: "1"
+          ports:
+            - name: http
+              containerPort: 8000
+          # Liveness succeeds while the model downloads/loads in the background,
+          # returning 500 only on an unrecoverable startup error.
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            failureThreshold: 3
+          # Readiness holds traffic until SanaSprintPipeline is loaded into RAM.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 180
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: server-code
+              mountPath: /app
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: sana-sprint-nfs-pvc
+        - name: server-code
+          configMap:
+            name: sana-sprint-server
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
