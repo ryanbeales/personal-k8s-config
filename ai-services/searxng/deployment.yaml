@@ -19,7 +19,7 @@ spec:
       containers:
       - name: searxng
         # renovate: datasource=docker depname=docker.io/searxng/searxng versioning=loose
-        image: docker.io/searxng/searxng:2026.12.12-782b59810
+        image: docker.io/searxng/searxng:2026.12.16-8394d4f5b
         env:
         - name: SEARXNG_BASE_URL
           value: https://searxng.crobasaurusrex.ryanbeales.com
