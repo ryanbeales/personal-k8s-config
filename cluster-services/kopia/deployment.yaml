@@ -23,7 +23,7 @@ spec:
       initContainers:
         - name: combine-certs
           # renovate: datasource=docker depname=alpine versioning=semver
-          image: alpine:3.25.0
+          image: alpine:3.25.1
           command: ["/bin/sh", "-c"]
           args:
             - |
