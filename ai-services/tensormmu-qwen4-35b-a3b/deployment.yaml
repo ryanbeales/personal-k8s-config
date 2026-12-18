@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.30-5c2ab96"
+        tensormmu.dev/release: "v0.6.31-3932ea5"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -48,7 +48,7 @@ spec:
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
-              value: "6144"
+              value: "16384"
             - name: TMMU_L1_BITS
               value: "3"
             - name: TMMU_L1_MIXED_Q4_LAYERS
