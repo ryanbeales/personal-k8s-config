@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.8-963699a"
+        tensormmu.dev/release: "v0.6.27-43e91de"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -51,6 +51,10 @@ spec:
               value: "6144"
             - name: TMMU_L1_BITS
               value: "3"
+            - name: TMMU_L1_MIXED_Q4_LAYERS
+              value: "auto"
+            - name: TMMU_PROTECT_RARE_EXPERTS
+              value: "1"
             - name: TMMU_TLB_SLOTS
               value: "256"
             - name: TMMU_CPU_EMBED
