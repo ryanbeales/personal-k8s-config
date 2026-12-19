@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.31-3932ea5"
+        tensormmu.dev/release: "v0.6.32-4839735"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -38,13 +38,9 @@ spec:
             - "--fail-livez-on-error"
           env:
             - name: TMMU_MODEL
-              value: "Qwen/Qwen4-35B-A3B"
+              value: "mrfakename/NemoChonk-Nano-95B-A7B-Preview-HF"
             - name: TMMU_DRAFT_MODE
-              value: "dflash"
-            - name: TMMU_DFLASH_MODEL
-              value: "incoai/Qwen4-35B-A3B-DFlash2"
-            - name: TMMU_GDN_IN_PROJ_DTYPE
-              value: "bf16"
+              value: "none"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
@@ -52,21 +48,17 @@ spec:
             - name: TMMU_L1_BITS
               value: "3"
             - name: TMMU_L1_MIXED_Q4_LAYERS
-              value: "auto"
+              value: "none"
             - name: TMMU_L1_MIXED_Q2_LAYERS
-              value: "auto"
+              value: "none"
             - name: TMMU_AUTO_CALIBRATE_SENSITIVITY
-              value: "1"
+              value: "0"
             - name: TMMU_PROTECT_RARE_EXPERTS
               value: "1"
             - name: TMMU_TLB_SLOTS
-              value: "256"
+              value: "208"
             - name: TMMU_CPU_EMBED
               value: "1"
-            - name: TMMU_MTP_WARM_K
-              value: "2"
-            - name: TMMU_MTP_MIN_CONF
-              value: "0.55"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "max_split_size_mb:128,garbage_collection_threshold:0.75"
             - name: TMMU_L2_WINA_BITS
