@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.39-3704986"
+        tensormmu.dev/release: "v0.6.39-3704986-fullgraph"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -50,13 +50,13 @@ spec:
             - name: TMMU_L1_MIXED_Q4_LAYERS
               value: "none"
             - name: TMMU_L1_MIXED_Q2_LAYERS
-              value: "7,8,9,10,12,13,14,15,17,18,19,20,22,23,24,25"
+              value: "7,8,9,10,12,13,14,15,17,18,19,20,22,23,24,25,27,28,29,30,32,33"
             - name: TMMU_AUTO_CALIBRATE_SENSITIVITY
               value: "0"
             - name: TMMU_PROTECT_RARE_EXPERTS
               value: "1"
             - name: TMMU_TLB_SLOTS
-              value: "256"
+              value: "272"
             - name: TMMU_MTP_WARM_K
               value: "4"
             - name: TMMU_MTP_MIN_CONF
