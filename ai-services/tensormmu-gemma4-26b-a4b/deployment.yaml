@@ -73,7 +73,7 @@ spec:
             - name: TMMU_PREFIX_CACHE_RAM_MB
               value: "1024"
             - name: TMMU_MAX_BATCH_SIZE
-              value: "2"
+              value: "1"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "expandable_segments:True,garbage_collection_threshold:0.75"
             - name: HF_TOKEN
