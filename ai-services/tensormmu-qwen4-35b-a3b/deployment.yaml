@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.35-1a6c4dd"
+        tensormmu.dev/release: "v0.6.36-c91b888"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -57,6 +57,14 @@ spec:
               value: "1"
             - name: TMMU_TLB_SLOTS
               value: "208"
+            - name: TMMU_MTP_WARM_K
+              value: "3"
+            - name: TMMU_MTP_MIN_CONF
+              value: "0.45"
+            - name: TMMU_MTP_L1_BITS
+              value: "3"
+            - name: TMMU_MTP_TLB_SLOTS
+              value: "256"
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: PYTORCH_CUDA_ALLOC_CONF
