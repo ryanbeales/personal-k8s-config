@@ -40,7 +40,7 @@ spec:
             - name: TMMU_MODEL
               value: "mrfakename/NemoChonk-Nano-95B-A7B-Preview-HF"
             - name: TMMU_DRAFT_MODE
-              value: "none"
+              value: "mtp_only"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
