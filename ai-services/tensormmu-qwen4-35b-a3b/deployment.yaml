@@ -46,7 +46,7 @@ spec:
             - name: TMMU_THINKING_BUDGET
               value: "16384"
             - name: TMMU_L1_BITS
-              value: "2"
+              value: "3"
             - name: TMMU_L1_MIXED_Q4_LAYERS
               value: "none"
             - name: TMMU_L1_MIXED_Q2_LAYERS
@@ -56,13 +56,13 @@ spec:
             - name: TMMU_PROTECT_RARE_EXPERTS
               value: "1"
             - name: TMMU_TLB_SLOTS
-              value: "288"
+              value: "208"
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "max_split_size_mb:128,garbage_collection_threshold:0.75"
             - name: TMMU_L2_WINA_BITS
-              value: "2"
+              value: "3"
             - name: TMMU_L2_WINA_RATIO
               value: "0.50"
             - name: TMMU_COLD_DROP_WEIGHT
