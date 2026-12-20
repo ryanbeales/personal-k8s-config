@@ -26,6 +26,8 @@ spec:
             - name: http
               containerPort: 4000
           env:
+            - name: LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY
+              value: "true"
             - name: GEMINI_API_KEY
               valueFrom:
                 secretKeyRef:
