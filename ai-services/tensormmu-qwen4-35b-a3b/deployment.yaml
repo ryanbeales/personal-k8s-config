@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.39-3704986-qwen4"
+        tensormmu.dev/release: "v0.6.41-64c7cb1-qwen4"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -45,6 +45,8 @@ spec:
               value: "incoai/Qwen4-35B-A3B-DFlash2"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
+            - name: TMMU_LOSSLESS_BF16
+              value: "core"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET

@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.40-b5a3905"
+        tensormmu.dev/release: "v0.6.41-64c7cb1"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -40,6 +40,8 @@ spec:
               value: "z-lab/gemma-4-26B-A4B-it-DFlash"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
+            - name: TMMU_LOSSLESS_BF16
+              value: "core"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
