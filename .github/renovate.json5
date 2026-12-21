@@ -77,7 +77,6 @@
       description: "Automerge minor and patch updates for low-risk, frequently updated apps and helpers",
       matchDepNames: [
         "docker.io/searxng/searxng",
-        "ghcr.io/nesquena/hermes-webui",
         "ghcr.io/windmill-labs/windmill",
         "ghcr.io/windmill-labs/windmill-extra",
         "open-webui/open-webui",

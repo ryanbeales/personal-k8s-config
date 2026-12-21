@@ -4,11 +4,11 @@ metadata:
   name: hermes-route
   annotations:
     gethomepage.dev/enabled: "true"
-    gethomepage.dev/name: "Hermes Dashboard"
+    gethomepage.dev/name: "Hermes"
     gethomepage.dev/group: "AI & Automation"
     gethomepage.dev/icon: "mdi-robot-outline"
-    gethomepage.dev/description: "Hermes Agent built-in TUI & status dashboard"
-  namespace: hermes   
+    gethomepage.dev/description: "Hermes Agent Webapp & remote gateway"
+  namespace: hermes
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io	
@@ -31,5 +31,5 @@ spec:
         - group: ''	
           kind: Service
           name: hermes
-          port: 9119
+          port: 9120
           weight: 1

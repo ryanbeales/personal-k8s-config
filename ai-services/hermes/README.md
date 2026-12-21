@@ -29,24 +29,24 @@ kubectl create secret generic hermes-github-secret -n hermes --from-literal=GITH
 ```
 *(The `deployment.yaml` references this secret and exposes it to the agent as the `GITHUB_TOKEN` environment variable).*
 
-### 2. Create Kubernetes Secret (Dashboard Auth)
-To secure the Hermes Dashboard, you must provide a basic auth username and password. We recommend generating a strong password using `openssl`:
+### 2. Create Kubernetes Secret (Webapp Auth)
+To secure the Hermes Webapp (port `9120`), provide a basic auth username and password. We recommend generating a strong password using `openssl`:
 
 ```bash
 kubectl create secret generic hermes-dashboard-secret -n hermes \
   --from-literal=username=admin \
   --from-literal=password=$(openssl rand -base64 16)
 ```
-*(The `deployment.yaml` references this secret and exposes it to the agent).*
+*(The `deployment.yaml` references this secret via `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` and `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`, which the gateway Webapp uses for its sign-in gate. You can also register Nous Portal OAuth for the official Mobile/Desktop apps via `hermes auth add nous` and `hermes webapp register --public-url https://hermes.crobasaurusrex.ryanbeales.com`.)*
 
 ### 3. Create Kubernetes Secret (API Server Key)
-To secure communication between the Hermes Agent API server and the Hermes WebUI sidecar, configure a shared API server key:
+To secure the internal OpenAI-compatible Hermes Gateway API server (port `8642`), configure an API server key:
 
 ```bash
 kubectl create secret generic hermes-api-secret -n hermes \
   --from-literal=API_SERVER_KEY=$(openssl rand -hex 32)
 ```
-*(The `deployment.yaml` references this secret for both `API_SERVER_KEY` and `HERMES_WEBUI_GATEWAY_API_KEY`).*
+*(The `deployment.yaml` references this secret for `API_SERVER_KEY`.)*
 
 ### 4. Create Kubernetes Secret (Google Workspace Credentials)
 To allow Hermes to access Google Workspace (Tasks, Calendar, Drive, etc.), create a secret containing your OAuth client JSON:
@@ -79,8 +79,8 @@ The agent uses the [Aphrodite platform](https://github.com/NousResearch/Aphrodit
 
 ---
 
-## Web Interfaces
+## Web & Client Interfaces
 
-* **Hermes Dashboard (Built-in)**: Accessible at `https://hermes.crobceratops.ryanbeales.com` or `https://hermes.crobasaurusrex.ryanbeales.com` (Port 9119, HTTP Basic Auth using `hermes-dashboard-secret`).
-* **Hermes WebUI ([nesquena/hermes-webui](https://github.com/nesquena/hermes-webui))**: Accessible at `https://hermes-webui.crobceratops.ryanbeales.com` or `https://hermes-webui.crobasaurusrex.ryanbeales.com` (Port 8787, Password auth using the `password` key from `hermes-dashboard-secret`).
+* **Hermes Webapp (Built-in Gateway Listener)**: Accessible at `https://hermes.crobasaurusrex.ryanbeales.com` (canonical `webapp.public_url`) or `https://hermes.crobceratops.ryanbeales.com` (Port `9120`). Powers the browser workspace, the official **Hermes Desktop** app (Remote Machine connection), and the official **Hermes Mobile** app.
+* **Gateway API Server (Internal ClusterIP)**: Exposed internally on `hermes.hermes.svc.cluster.local:8642` (OpenAI-compatible API, authenticated via `hermes-api-secret`).
 
