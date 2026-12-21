@@ -11,9 +11,6 @@ spec:
     - name: api
       port: 8642
       targetPort: 8642
-    - name: dashboard
-      port: 9119
-      targetPort: 9119
-    - name: webui
-      port: 8787
-      targetPort: 8787
+    - name: webapp
+      port: 9120
+      targetPort: 9120

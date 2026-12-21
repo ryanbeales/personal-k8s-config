@@ -19,8 +19,8 @@ spec:
       serviceAccountName: hermes
       initContainers:
         - name: configure-hermes
-          # renovate: datasource=docker depname=nousresearch/hermes-agent versioning=loose
-          image: nousresearch/hermes-agent:v2026.9.24
+          # renovate: datasource=docker depname=nousresearch/hermes-agent versioning=semver
+          image: nousresearch/hermes-agent:v1.0.8
           resources:
             limits:
               memory: 512Mi
@@ -94,26 +94,27 @@ spec:
               /opt/hermes/.venv/bin/hermes config set tts.openai.voice alloy
               /opt/hermes/.venv/bin/hermes config set tts.openai.api_key sk-no-key
 
-              # Clear stale WebUI model cache so model.default changes take effect immediately
-              rm -f /opt/data/webui/models_cache.json
+              # Enable gateway Webapp listener (port 9120) for browser, official Desktop UI, and Mobile app
+              /opt/hermes/.venv/bin/hermes config set webapp.enabled true
+              /opt/hermes/.venv/bin/hermes config set webapp.host 0.0.0.0
+              /opt/hermes/.venv/bin/hermes config set webapp.port 9120
+              /opt/hermes/.venv/bin/hermes config set webapp.public_url https://hermes.crobasaurusrex.ryanbeales.com
 
-              echo "Syncing hermes-agent source for webui..."
-              mkdir -p /opt/hermes-src
-              for item in /opt/hermes/* /opt/hermes/.[!.]*; do
-                name=$(basename "$item")
-                if [ "$name" != ".playwright" ] && [ "$name" != "node_modules" ] && [ "$name" != ".venv" ] && [ -e "$item" ]; then
-                  cp -r "$item" /opt/hermes-src/ || true
-                fi
-              done
+              # Trust k3s pod CIDR (Envoy Gateway pods) for X-Forwarded-Proto / X-Forwarded-For
+              /opt/hermes/.venv/bin/python -c '
+              import pathlib, yaml
+              p = pathlib.Path("/opt/data/config.yaml")
+              cfg = yaml.safe_load(p.read_text()) if p.exists() else {}
+              cfg.setdefault("dashboard", {})["trusted_proxies"] = ["10.42.0.0/16"]
+              p.write_text(yaml.safe_dump(cfg, sort_keys=False))
+              '
           volumeMounts:
             - name: storage
               mountPath: /opt/data
-            - name: hermes-agent-src
-              mountPath: /opt/hermes-src
       containers:
         - name: hermes
-          # renovate: datasource=docker depname=nousresearch/hermes-agent versioning=loose
-          image: nousresearch/hermes-agent:v2026.9.24
+          # renovate: datasource=docker depname=nousresearch/hermes-agent versioning=semver
+          image: nousresearch/hermes-agent:v1.0.8
           resources:
             limits:
               # Needed for parallel workers
@@ -200,10 +201,7 @@ spec:
             # Container env reaches the s6-supervised hermes processes.
             - name: PYTHONPATH
               value: "/opt/data/py-extra"
-            - name: HERMES_DASHBOARD
-              value: "1"
-            - name: HERMES_DASHBOARD_TUI
-              value: "1"
+            # Webapp (port 9120) reuses the dashboard basic auth env vars for its sign-in gate
             - name: HERMES_DASHBOARD_BASIC_AUTH_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -270,8 +268,8 @@ spec:
           ports:
             - name: api
               containerPort: 8642
-            - name: dashboard
-              containerPort: 9119
+            - name: webapp
+              containerPort: 9120
           volumeMounts:
             - name: storage
               mountPath: /opt/data
@@ -281,60 +279,6 @@ spec:
             - name: google-credentials
               mountPath: /etc/hermes/google
               readOnly: true
-        - name: hermes-webui
-          # renovate: datasource=docker depname=ghcr.io/nesquena/hermes-webui versioning=semver
-          image: ghcr.io/nesquena/hermes-webui:0.52.801
-          resources:
-            limits:
-              memory: 1Gi
-            requests:
-              cpu: 50m
-              memory: 256Mi
-          env:
-            - name: HERMES_HOME
-              value: "/home/hermeswebui/.hermes"
-            - name: HERMES_WEBUI_AGENT_DIR
-              value: "/opt/hermes"
-            - name: HOME
-              value: "/home/hermeswebui"
-            - name: HERMES_WEBUI_HOST
-              value: "0.0.0.0"
-            - name: HERMES_WEBUI_PORT
-              value: "8787"
-            - name: HERMES_WEBUI_STATE_DIR
-              value: "/home/hermeswebui/.hermes/webui"
-            - name: HERMES_WEBUI_DEFAULT_WORKSPACE
-              value: "/workspace"
-            - name: WANTED_UID
-              value: "10000"
-            - name: WANTED_GID
-              value: "10000"
-            - name: HERMES_WEBUI_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: hermes-dashboard-secret
-                  key: password
-            - name: HERMES_WEBUI_CHAT_BACKEND
-              value: "gateway"
-            - name: HERMES_WEBUI_GATEWAY_BASE_URL
-              value: "http://localhost:8642"
-            - name: HERMES_WEBUI_GATEWAY_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: hermes-api-secret
-                  key: API_SERVER_KEY
-            - name: HERMES_WEBUI_GATEWAY_USE_RUNS_API
-              value: "true"
-          ports:
-            - name: webui
-              containerPort: 8787
-          volumeMounts:
-            - name: storage
-              mountPath: /home/hermeswebui/.hermes
-            - name: storage
-              mountPath: /workspace
-            - name: hermes-agent-src
-              mountPath: /opt/hermes
       volumes:
         - name: storage
           persistentVolumeClaim:
@@ -345,5 +289,3 @@ spec:
         - name: google-credentials
           secret:
             secretName: hermes-google-secret
-        - name: hermes-agent-src
-          emptyDir: {}
