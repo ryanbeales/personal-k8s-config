@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.49-5f906bc"
+        tensormmu.dev/release: "v0.6.49-5f906bc-wina035"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -69,7 +69,7 @@ spec:
             - name: TMMU_L2_WINA_BITS
               value: "3"
             - name: TMMU_L2_WINA_RATIO
-              value: "0.50"
+              value: "0.35"
             - name: TMMU_L2_WINA_SKETCH_RANK
               value: "16"
             - name: TMMU_COLD_DROP_WEIGHT
