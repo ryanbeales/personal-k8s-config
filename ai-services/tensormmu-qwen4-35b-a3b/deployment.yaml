@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.50-6219021-notail"
+        tensormmu.dev/release: "v0.6.51-7743b1e"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -65,6 +65,10 @@ spec:
               value: "256"
             - name: TMMU_CPU_EMBED
               value: "1"
+            - name: TMMU_HOT_VOCAB_SIZE
+              value: "32768"
+            - name: TMMU_L1_DOWN_SKIP_THRESH
+              value: "0.02"
             - name: TMMU_MTP_WARM_K
               value: "2"
             - name: TMMU_MTP_MIN_CONF
