@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.49-5f906bc-wina035"
+        tensormmu.dev/release: "v0.6.50-6219021"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -74,6 +74,10 @@ spec:
               value: "16"
             - name: TMMU_COLD_DROP_WEIGHT
               value: "0.0"
+            - name: TMMU_TAIL_DROP_WEIGHT
+              value: "0.06"
+            - name: TMMU_TAIL_DROP_MIN_K
+              value: "4"
             - name: TMMU_PREFIX_CACHE_RAM_MB
               value: "1024"
             - name: TMMU_MAX_BATCH_SIZE
