@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: v0.6.20-0d84dd2
+        tensormmu.dev/release: "v0.6.50-6219021"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-e4b
     spec:
@@ -46,12 +46,16 @@ spec:
               value: "4096"
             - name: TMMU_CPU_EMBED
               value: "1"
+            - name: TMMU_LOSSLESS_BF16
+              value: "core"
+            - name: TMMU_VISION_DEVICE
+              value: "auto"
             - name: TMMU_PREFIX_CACHE_RAM_MB
               value: "512"
             - name: TMMU_MAX_BATCH_SIZE
               value: "2"
             - name: PYTORCH_CUDA_ALLOC_CONF
-              value: "max_split_size_mb:128,garbage_collection_threshold:0.75"
+              value: "expandable_segments:True,garbage_collection_threshold:0.75"
             - name: HF_TOKEN
               valueFrom:
                 secretKeyRef:
