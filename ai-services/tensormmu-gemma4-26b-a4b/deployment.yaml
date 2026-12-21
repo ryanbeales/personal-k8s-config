@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.44-361e7d6"
+        tensormmu.dev/release: "v0.6.48-a56ba26"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -57,7 +57,7 @@ spec:
             - name: TMMU_AUTO_CALIBRATE_SENSITIVITY
               value: "1"
             - name: TMMU_TLB_SLOTS
-              value: "56"
+              value: "64"
             - name: TMMU_SHARED_MLP_DTYPE
               value: "nvfp4"
             - name: TMMU_KV_CACHE_DTYPE
