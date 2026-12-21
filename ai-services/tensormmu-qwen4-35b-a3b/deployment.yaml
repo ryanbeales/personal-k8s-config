@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.50-6219021"
+        tensormmu.dev/release: "v0.6.50-6219021-notail"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -78,7 +78,7 @@ spec:
             - name: TMMU_COLD_DROP_WEIGHT
               value: "0.0"
             - name: TMMU_TAIL_DROP_WEIGHT
-              value: "0.06"
+              value: "0.0"
             - name: TMMU_TAIL_DROP_MIN_K
               value: "4"
             - name: HF_TOKEN
