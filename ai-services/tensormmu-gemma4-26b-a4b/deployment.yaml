@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.51-7743b1e"
+        tensormmu.dev/release: "v0.6.52-df3b6aa"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -57,7 +57,7 @@ spec:
             - name: TMMU_AUTO_CALIBRATE_SENSITIVITY
               value: "1"
             - name: TMMU_TLB_SLOTS
-              value: "72"
+              value: "64"
             - name: TMMU_SHARED_MLP_DTYPE
               value: "nvfp4"
             - name: TMMU_KV_CACHE_DTYPE
@@ -65,7 +65,7 @@ spec:
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: TMMU_HOT_VOCAB_SIZE
-              value: "32768"
+              value: "0"
             - name: TMMU_VISION_DEVICE
               value: "auto"
             - name: TMMU_L2_WINA_BITS
