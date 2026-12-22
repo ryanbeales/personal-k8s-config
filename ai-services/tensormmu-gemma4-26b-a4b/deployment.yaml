@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.53-d52a69d-exactlm"
+        tensormmu.dev/release: "v0.6.54-dad6875"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -38,6 +38,8 @@ spec:
               value: "dflash"
             - name: TMMU_DFLASH_MODEL
               value: "z-lab/gemma-4-26B-A4B-it-DFlash"
+            - name: TMMU_DFLASH_TREE_ALTS
+              value: "4"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
             - name: TMMU_LOSSLESS_BF16
