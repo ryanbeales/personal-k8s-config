@@ -54,6 +54,8 @@ spec:
               value: "auto"
             - name: TMMU_PREFIX_CACHE_RAM_MB
               value: "512"
+            - name: TMMU_RADIX_MIN_TOKENS
+              value: "999999"
             - name: TMMU_MAX_BATCH_SIZE
               value: "2"
             - name: PYTORCH_CUDA_ALLOC_CONF
