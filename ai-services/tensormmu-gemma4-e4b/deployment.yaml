@@ -47,7 +47,7 @@ spec:
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: TMMU_HOT_VOCAB_SIZE
-              value: "32768"
+              value: "0"
             - name: TMMU_LOSSLESS_BF16
               value: "core"
             - name: TMMU_VISION_DEVICE
