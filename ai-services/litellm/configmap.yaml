@@ -194,7 +194,6 @@ data:
       routing_strategy: "latency-based-routing"
       fallbacks:
         - {"agent": ["assistant-e3b", "gemini-4-hydrogen"]}
-        - {"vision": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"assistant": ["assistant-e3b", "gemini-4-hydrogen"]}
         - {"code": ["gemma-4-26b-a4b", "gemini-4-hydrogen"]}
 
