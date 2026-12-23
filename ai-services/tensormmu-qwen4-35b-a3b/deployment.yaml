@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.7.1-cc63874"
+        tensormmu.dev/release: "v0.7.2-6971cb2"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
