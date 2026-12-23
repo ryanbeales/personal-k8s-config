@@ -39,7 +39,7 @@ spec:
             - name: TMMU_DFLASH_MODEL
               value: "z-lab/gemma-4-26B-A4B-it-DFlash"
             - name: TMMU_DFLASH_TREE_ALTS
-              value: "4"
+              value: "0"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
             - name: TMMU_LOSSLESS_BF16
