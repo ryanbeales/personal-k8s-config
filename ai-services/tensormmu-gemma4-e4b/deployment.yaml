@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.63-9710e2f"
+        tensormmu.dev/release: "v0.6.64-8ffb2dd"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-e4b
     spec:
@@ -47,7 +47,7 @@ spec:
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: TMMU_HOT_VOCAB_SIZE
-              value: "0"
+              value: "32768"
             - name: TMMU_LOSSLESS_BF16
               value: "core"
             - name: TMMU_VISION_DEVICE
