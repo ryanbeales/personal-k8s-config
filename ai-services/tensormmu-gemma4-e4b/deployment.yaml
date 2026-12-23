@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.53-d52a69d-exactlm"
+        tensormmu.dev/release: "v0.6.64-8ffb2dd"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-e4b
     spec:
@@ -47,17 +47,13 @@ spec:
             - name: TMMU_CPU_EMBED
               value: "1"
             - name: TMMU_HOT_VOCAB_SIZE
-              value: "0"
+              value: "32768"
             - name: TMMU_LOSSLESS_BF16
               value: "core"
             - name: TMMU_VISION_DEVICE
               value: "auto"
             - name: TMMU_PREFIX_CACHE_RAM_MB
               value: "512"
-            - name: TMMU_RADIX_MIN_TOKENS
-              value: "999999"
-            - name: TMMU_ATTN_IMPL
-              value: "eager"
             - name: TMMU_MAX_BATCH_SIZE
               value: "2"
             - name: PYTORCH_CUDA_ALLOC_CONF
