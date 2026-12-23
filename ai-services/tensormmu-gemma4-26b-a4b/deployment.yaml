@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.6.64-8ffb2dd"
+        tensormmu.dev/release: "v0.7.0-ecaa8bf"
       labels:
         app.kubernetes.io/name: tensormmu-gemma4-26b-a4b
     spec:
@@ -39,7 +39,7 @@ spec:
             - name: TMMU_DFLASH_MODEL
               value: "z-lab/gemma-4-26B-A4B-it-DFlash"
             - name: TMMU_DFLASH_TREE_ALTS
-              value: "0"
+              value: "4"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
             - name: TMMU_LOSSLESS_BF16
@@ -87,7 +87,7 @@ spec:
             - name: TMMU_PREFIX_CACHE_RAM_MB
               value: "1024"
             - name: TMMU_MAX_BATCH_SIZE
-              value: "1"
+              value: "2"
             - name: PYTORCH_CUDA_ALLOC_CONF
               value: "expandable_segments:True,garbage_collection_threshold:0.75"
             - name: HF_TOKEN
