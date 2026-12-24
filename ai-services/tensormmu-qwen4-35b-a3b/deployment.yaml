@@ -44,7 +44,7 @@ spec:
             - name: TMMU_DFLASH_MODEL
               value: "incoai/Qwen4-35B-A3B-DFlash2"
             - name: TMMU_DFLASH_TREE_ALTS
-              value: "4"
+              value: "0"
             - name: TMMU_GDN_IN_PROJ_DTYPE
               value: "bf16"
             - name: TMMU_LOSSLESS_BF16
