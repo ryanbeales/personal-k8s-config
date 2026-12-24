@@ -867,6 +867,13 @@ spec:
         description = "Migrated Ryan-s-S26-Ultra-117"
       }
 
+      resource "opnsense_kea_dhcpv4_reservation" "work-macbook-ethernet" {
+        subnet_id   = opnsense_kea_dhcpv4_subnet.lan.id
+        ip_address  = "10.0.0.92"
+        mac_address = "3c:8c:f8:f9:c6:c7"
+        description = "Work MacBook (Ethernet)"
+      }
+
 
     env:
       - name: TF_VAR_opnsense_api_key
