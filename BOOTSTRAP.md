@@ -10,6 +10,7 @@ If it breaks again, start here.
 1. On other nodes `curl -sfL https://get.k3s.io | K3S_URL=https://10.0.0.59:6443 K3S_TOKEN=${K3S_TOKEN} sh -s -`
 1. On GPU nodes follow the driver install in [cluster-services/nvidia-gpu/README.md](./cluster-services/nvidia-gpu/README.md).
 1. On all nodes make a `/stash` directory for local storage provisioning.
+1. On bare-metal Ubuntu nodes enable `unattended-upgrades` (leaving `Automatic-Reboot` disabled so [cluster-services/kured](./cluster-services/kured/README.md) coordinates reboots).
 1. Check that `/stash` is in the `kube-system/local-path-config` configmap - K3s may change this. It's an issue at the moment but we will look at that later.
 
 All the rest of these steps are on the on master node
