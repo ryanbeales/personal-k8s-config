@@ -27,7 +27,7 @@ spec:
       initContainers:
         - name: install-deps
           # renovate: datasource=docker depname=pytorch/pytorch versioning=loose
-          image: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
+          image: pytorch/pytorch:2.16.0-cuda13.5-cudnn9-runtime
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -64,7 +64,7 @@ spec:
       containers:
         - name: sana-sprint
           # renovate: datasource=docker depname=pytorch/pytorch versioning=loose
-          image: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
+          image: pytorch/pytorch:2.16.0-cuda13.5-cudnn9-runtime
           command:
             - /data/venv/bin/uvicorn
             - server:app
