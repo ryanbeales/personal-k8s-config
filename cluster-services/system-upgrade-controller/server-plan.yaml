@@ -4,7 +4,9 @@ metadata:
   name: server-plan
   namespace: system-upgrade
   labels:
-    app.kubernetes.io/name: system-upgrade-controller
+    # Avoid app.kubernetes.io/name=system-upgrade-controller because SUC copies Plan labels
+    # onto upgrade pods and the controller Deployment has podAntiAffinity on that label.
+    app.kubernetes.io/name: k3s-upgrade
   annotations:
     # Apply after the Plan CRD and controller Deployment (sync-wave 0) are established
     argocd.argoproj.io/sync-wave: "1"
@@ -20,6 +22,9 @@ spec:
         values:
           - "true"
   serviceAccountName: system-upgrade
+  # Tolerate node taints (e.g. dedicated/control-plane taints) so upgrade jobs can schedule
+  tolerations:
+    - operator: Exists
   upgrade:
     image: rancher/k3s-upgrade
   # renovate: datasource=github-releases depname=k3s-io/k3s
