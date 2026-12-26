@@ -226,14 +226,23 @@ spec:
         }
       }
 
-      # LAN Firewall Rule: Allow outbound connections from 10.0.0.155 (kobo) to WAN and Internet
+      # MAC Alias for Kobo eReader (dynamically resolves IPv4 and IPv6 addresses via ARP/NDP)
+      resource "opnsense_firewall_alias" "kobo_mac" {
+        name        = "kobo_mac"
+        type        = "mac"
+        content     = ["58:b0:d4:9d:21:dd"]
+        description = "Kobo eReader MAC address"
+        enabled     = true
+      }
+
+      # Floating Firewall Rule: Allow all outbound IPv4 connections from 10.0.0.155 (kobo), bypassing CrowdSec
       resource "opnsense_firewall_filter" "kobo_outbound" {
         enabled     = true
-        sequence    = 1
-        description = "Allow outbound connections from 10.0.0.155 (kobo) to WAN and Internet"
+        sequence    = 10
+        description = "Allow outbound IPv4 connections from 10.0.0.155 (kobo) bypassing CrowdSec"
 
         interface = {
-          interface = ["lan"]
+          interface = []
         }
 
         filter = {
@@ -249,6 +258,145 @@ spec:
 
           destination = {
             net = "any"
+          }
+        }
+      }
+
+      # Floating Firewall Rule: Allow all outbound IPv6 connections from kobo (MAC alias), bypassing CrowdSec
+      resource "opnsense_firewall_filter" "kobo_outbound_v6" {
+        enabled     = true
+        sequence    = 11
+        description = "Allow outbound IPv6 connections from kobo (MAC alias) bypassing CrowdSec"
+
+        interface = {
+          interface = []
+        }
+
+        filter = {
+          quick       = true
+          action      = "pass"
+          direction   = "in"
+          ip_protocol = "inet6"
+          protocol    = "any"
+
+          source = {
+            net = opnsense_firewall_alias.kobo_mac.name
+          }
+
+          destination = {
+            net = "any"
+          }
+        }
+      }
+
+      # Floating Firewall Rule: Block inbound IPv4 traffic from CrowdSec blocklist (replaces CrowdSec automatic rule)
+      resource "opnsense_firewall_filter" "crowdsec_in_v4" {
+        enabled     = true
+        sequence    = 20
+        description = "CrowdSec (IPv4) in"
+
+        interface = {
+          interface = []
+        }
+
+        filter = {
+          quick       = true
+          action      = "block"
+          direction   = "in"
+          ip_protocol = "inet"
+          protocol    = "any"
+          log         = false
+
+          source = {
+            net = "crowdsec_blocklists"
+          }
+
+          destination = {
+            net = "any"
+          }
+        }
+      }
+
+      # Floating Firewall Rule: Block inbound IPv6 traffic from CrowdSec blocklist (replaces CrowdSec automatic rule)
+      resource "opnsense_firewall_filter" "crowdsec_in_v6" {
+        enabled     = true
+        sequence    = 21
+        description = "CrowdSec (IPv6) in"
+
+        interface = {
+          interface = []
+        }
+
+        filter = {
+          quick       = true
+          action      = "block"
+          direction   = "in"
+          ip_protocol = "inet6"
+          protocol    = "any"
+          log         = false
+
+          source = {
+            net = "crowdsec6_blocklists"
+          }
+
+          destination = {
+            net = "any"
+          }
+        }
+      }
+
+      # Floating Firewall Rule: Block outbound IPv4 traffic from LAN/WireGuard to CrowdSec blocklist (evaluated after Kobo bypass)
+      resource "opnsense_firewall_filter" "crowdsec_out_v4" {
+        enabled     = true
+        sequence    = 30
+        description = "CrowdSec (IPv4) out (LAN/WireGuard, after Kobo bypass)"
+
+        interface = {
+          interface = ["lan", "wireguard"]
+        }
+
+        filter = {
+          quick       = true
+          action      = "block"
+          direction   = "in"
+          ip_protocol = "inet"
+          protocol    = "any"
+          log         = true
+
+          source = {
+            net = "any"
+          }
+
+          destination = {
+            net = "crowdsec_blocklists"
+          }
+        }
+      }
+
+      # Floating Firewall Rule: Block outbound IPv6 traffic from LAN/WireGuard to CrowdSec blocklist (evaluated after Kobo bypass)
+      resource "opnsense_firewall_filter" "crowdsec_out_v6" {
+        enabled     = true
+        sequence    = 31
+        description = "CrowdSec (IPv6) out (LAN/WireGuard, after Kobo bypass)"
+
+        interface = {
+          interface = ["lan", "wireguard"]
+        }
+
+        filter = {
+          quick       = true
+          action      = "block"
+          direction   = "in"
+          ip_protocol = "inet6"
+          protocol    = "any"
+          log         = true
+
+          source = {
+            net = "any"
+          }
+
+          destination = {
+            net = "crowdsec6_blocklists"
           }
         }
       }
