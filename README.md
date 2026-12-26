@@ -128,4 +128,10 @@ See [BOOTSTRAP.md](./BOOTSTRAP.md) for notes on how to build the cluster from sc
 
 ## Upgrading the cluster
 
-Follow the instructions [here](https://docs.k3s.io/upgrades/manual#upgrade-k3s-using-the-binary) on each node in the cluster.
+K3s binary upgrades across all hosts (including `crobputer` on WSL2) are automated via Rancher's [system-upgrade-controller](https://github.com/rancher/system-upgrade-controller), deployed in [cluster-services/system-upgrade-controller](./cluster-services/system-upgrade-controller).
+
+- `server-plan` upgrades the control-plane node (`crobasaurusrex`) first.
+- `agent-plan` waits for `server-plan` to finish and then upgrades each worker node one at a time.
+- The target k3s version is pinned in the `Plan` manifests and tracked by Renovate ([.github/renovate.json5](./.github/renovate.json5)), which opens PRs for new `k3s-io/k3s` releases so upgrades are reviewed and applied through GitOps rather than occurring automatically out-of-band.
+
+For manual/emergency upgrades, see the [K3s manual upgrade docs](https://docs.k3s.io/upgrades/manual#upgrade-k3s-using-the-binary).

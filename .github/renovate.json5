@@ -20,6 +20,7 @@
         "**/*deployment.y?ml",
         "**/daemonset.y?ml",
         "**/*cronjob*.y?ml",
+        "**/*-plan.y?ml",
         "**/*-values.y?ml",
         "**/values-*.y?ml",
         "**/values.y?ml",
@@ -48,6 +49,8 @@
       matchStrings: [
         // Example: https://raw.githubusercontent.com/argoproj/argo-cd/v3.1.5/manifests/install.yaml
         "# renovate: datasource=(?<datasource>.*?) depname=(?<depName>.*?)( versioning=(?<versioning>.*?))?\\s+-\\s\\S+?raw\\.githubusercontent\\.com\\/\\S+?\\/\\S+?\\/(?<currentValue>\\S+?)\\/",
+        // Example: https://github.com/rancher/system-upgrade-controller/releases/download/v0.21.1/crd.yaml
+        "# renovate: datasource=(?<datasource>.*?) depname=(?<depName>.*?)( versioning=(?<versioning>.*?))?\\s+-\\s+https:\\/\\/github\\.com\\/\\S+?\\/\\S+?\\/releases\\/download\\/(?<currentValue>[^/\\s]+)\\/",
       ],
       versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
     },
@@ -126,6 +129,14 @@
         "mkuf/moonraker"
       ],
       versioning: "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<build>\\d+)-g[0-9a-f]+)?$"
+    },
+    {
+      description: "Parse k3s release tags including +k3s build suffix and separate patch/minor PRs",
+      matchDepNames: [
+        "k3s-io/k3s"
+      ],
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$",
+      separateMinorPatch: true
     }
   ],
 
