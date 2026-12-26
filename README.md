@@ -128,6 +128,7 @@ See [BOOTSTRAP.md](./BOOTSTRAP.md) for notes on how to build the cluster from sc
 
 ## Upgrading the cluster
 
+### K3s binaries
 K3s binary upgrades across all hosts (including `crobputer` on WSL2) are automated via Rancher's [system-upgrade-controller](https://github.com/rancher/system-upgrade-controller), deployed in [cluster-services/system-upgrade-controller](./cluster-services/system-upgrade-controller).
 
 - `server-plan` upgrades the control-plane node (`crobasaurusrex`) first.
@@ -135,3 +136,10 @@ K3s binary upgrades across all hosts (including `crobputer` on WSL2) are automat
 - The target k3s version is pinned in the `Plan` manifests and tracked by Renovate ([.github/renovate.json5](./.github/renovate.json5)), which opens PRs for new `k3s-io/k3s` releases so upgrades are reviewed and applied through GitOps rather than occurring automatically out-of-band.
 
 For manual/emergency upgrades, see the [K3s manual upgrade docs](https://docs.k3s.io/upgrades/manual#upgrade-k3s-using-the-binary).
+
+### Host OS updates
+Regular Ubuntu security, kernel, and package updates on the bare-metal nodes (`crobasaurusrex`, `crobceratops`, `croblodocus`) are handled by `unattended-upgrades` on each host combined with [kured](https://kured.dev/) in [cluster-services/kured](./cluster-services/kured):
+
+- `unattended-upgrades` installs updates and writes `/var/run/reboot-required` (with host-level `Automatic-Reboot` kept disabled).
+- `kured` watches `/var/run/reboot-required` and coordinates safe, one-at-a-time cordoned reboots during the 04:00–05:00 `America/Vancouver` window (`crobputer` on WSL2 is excluded from automated reboots).
+- Major Ubuntu LTS release upgrades (e.g., 22.04 → 24.04) are performed manually per host via `do-release-upgrade`.

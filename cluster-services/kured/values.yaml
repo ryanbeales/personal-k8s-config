@@ -1,0 +1,47 @@
+configuration:
+  # Reboot one node at a time during the 4-5 AM local maintenance window when
+  # Ubuntu unattended-upgrades creates /var/run/reboot-required
+  timeZone: "America/Vancouver"
+  startTime: "04:00"
+  endTime: "05:00"
+  concurrency: 1
+  annotateNodes: true
+  # Auto-expire the cluster reboot lock if a node fails to return cleanly
+  lockTtl: "30m"
+  # Gracefully drain workloads, but don't hang indefinitely on local-storage/GPU pods
+  drainGracePeriod: 30
+  drainTimeout: "3m"
+  forceReboot: true
+
+# Exclude crobputer (WSL2 on Windows): rebooting inside WSL2 halts the VM without
+# automatically restarting it, and its kernel is updated via Windows/WSL updates.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - crobputer
+
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    effect: NoSchedule
+  - key: node-role.kubernetes.io/master
+    effect: NoSchedule
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+
+service:
+  create: true
+
+metrics:
+  create: true
+  namespace: kured
