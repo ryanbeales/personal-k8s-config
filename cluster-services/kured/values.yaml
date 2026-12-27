@@ -12,6 +12,10 @@ configuration:
   drainGracePeriod: 30
   drainTimeout: "3m"
   forceReboot: true
+  # Pause automated reboots while critical Prometheus alerts are actively firing
+  prometheusUrl: "http://kube-prometheus-stack-prometheus.kube-prometheus-stack.svc.cluster.local:9090"
+  alertFiringOnly: true
+  alertFilterRegexp: "^(Watchdog|InfoInhibitor|KuredRebootRequiredStuck)$"
 
 # Exclude crobputer (WSL2 on Windows): rebooting inside WSL2 halts the VM without
 # automatically restarting it, and its kernel is updated via Windows/WSL updates.
