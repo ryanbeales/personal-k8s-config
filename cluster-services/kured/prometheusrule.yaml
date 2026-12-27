@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kured-alerts
+  namespace: kured
+  labels:
+    app.kubernetes.io/name: kured
+spec:
+  groups:
+    - name: kured.rules
+      rules:
+        - alert: KuredRebootRequiredStuck
+          expr: kured_reboot_required == 1
+          for: 24h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node {{ $labels.node }} has required a reboot for over 24h"
+            description: "kured has detected /var/run/reboot-required on {{ $labels.node }} for more than 24 hours. Check kured logs or active Prometheus alerts blocking the reboot."

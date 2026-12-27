@@ -104,7 +104,7 @@ for dir in $KUSTOMIZE_ROOTS; do
 
   # Kubeconform (Schema Validation)
   echo "Checking schema with kubeconform..."
-  if ! kubeconform -summary -ignore-missing-schemas -kubernetes-version 1.35.0 \
+  if ! kubeconform -summary -ignore-missing-schemas -kubernetes-version 1.37.0 \
     -cache "$KUBECONFORM_CACHE" \
     -schema-location default \
     -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \

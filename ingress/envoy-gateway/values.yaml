@@ -1,0 +1,5 @@
+# Gateway API standard-channel CRDs are already installed at v1.7.0 with the
+# safe-upgrades ValidatingAdmissionPolicy; Envoy Gateway CRDs are managed via
+# gateway-crds-helm in kustomization.yaml with gatewayAPI.enabled=false.
+crds:
+  enabled: false

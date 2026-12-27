@@ -72,6 +72,8 @@
         "grafana/promtail",
         "gateway-helm",
         "envoyproxy/gateway-helm",
+        "gateway-crds-helm",
+        "envoyproxy/gateway-crds-helm",
         "home-assistant/core"
       ],
       automerge: true

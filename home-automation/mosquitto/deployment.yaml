@@ -28,7 +28,7 @@ spec:
       initContainers:
         - name: fix-permissions
           # renovate: datasource=docker depname=alpine
-          image: alpine:3.18
+          image: alpine:3.25
           command:
             [
               "sh",
