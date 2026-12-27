@@ -9,5 +9,6 @@ spec:
     kubernetes:
       envoyDeployment:
         pod:
+          priorityClassName: homelab-critical
           nodeSelector:
             kubernetes.io/hostname: crobasaurusrex

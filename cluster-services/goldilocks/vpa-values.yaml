@@ -1,0 +1,16 @@
+# Run VPA in recommendation-only mode: never auto-restart or mutate pods.
+recommender:
+  enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+
+updater:
+  enabled: false
+
+admissionController:
+  enabled: false

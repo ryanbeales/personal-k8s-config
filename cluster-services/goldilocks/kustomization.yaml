@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# https://charts.fairwinds.com/stable/index.yaml
+helmCharts:
+  - name: vpa
+    repo: https://charts.fairwinds.com/stable
+    version: 5.2.3
+    releaseName: vpa
+    namespace: goldilocks
+    valuesFile: vpa-values.yaml
+    includeCRDs: true
+  - name: goldilocks
+    repo: https://charts.fairwinds.com/stable
+    version: 11.3.3
+    releaseName: goldilocks
+    namespace: goldilocks
+    valuesFile: goldilocks-values.yaml
+resources:
+  - namespace.yaml
+  - httproute.yaml

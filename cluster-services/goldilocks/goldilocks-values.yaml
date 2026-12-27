@@ -1,0 +1,30 @@
+# VPA is deployed explicitly via fairwinds-stable/vpa in kustomization.yaml
+vpa:
+  enabled: false
+
+controller:
+  enabled: true
+  # Automatically create updateMode=Off VPAs across all namespaces without
+  # having to label every Namespace manifest.
+  flags:
+    on-by-default: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+dashboard:
+  enabled: true
+  replicaCount: 1
+  flags:
+    on-by-default: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi

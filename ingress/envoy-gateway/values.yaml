@@ -3,3 +3,6 @@
 # gateway-crds-helm in kustomization.yaml with gatewayAPI.enabled=false.
 crds:
   enabled: false
+
+deployment:
+  priorityClassName: homelab-critical
