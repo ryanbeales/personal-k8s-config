@@ -111,12 +111,12 @@ I won't explain the naming convention except that I also acknowledge that it's s
 
 ## Hosts
 
-| Hostname | Role | CPU | RAM | Storage | GPU |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **crobasaurusrex** | Master | AMD Ryzen 9 3900XT (12C/24T) | 32GB | 20TB Mirrored (NFS) | Nvidia GeForce RTX 3060 12GB |
-| **crobceratops** | Worker | AMD Ryzen 5 5600X (6C/12T) | 32GB | 1TB Local | Nvidia GeForce RTX 5060 Ti 16GB |
-| **croblodocus** | Worker | Intel Core i9-8950HK (6C/12T) | 32GB | 2TB Local | Nvidia GeForce GTX 1050Ti 4GB |
-| **crobputer** | Worker | AMD Ryzen 7 5800XT (8C/16T) | 32GB (24GB WSL2) | 1TB Local | Nvidia GeForce RTX 4090 24GB |
+| Hostname | Role | OS | CPU | RAM | Storage | GPU |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **crobasaurusrex** | Master | Ubuntu 26.04 LTS | AMD Ryzen 9 3900XT (12C/24T) | 32GB | 20TB Mirrored (NFS) | Nvidia GeForce RTX 3060 12GB (`620-open`) |
+| **crobceratops** | Worker | Ubuntu 26.04 LTS | AMD Ryzen 5 5600X (6C/12T) | 32GB | 1TB Local | Nvidia GeForce RTX 5060 Ti 16GB (`620-open`) |
+| **croblodocus** | Worker | Ubuntu 26.04 LTS | Intel Core i9-8950HK (6C/12T) | 32GB | 2TB Local | Nvidia GeForce GTX 1050Ti 4GB (`580-server`) |
+| **crobputer** | Worker | Windows / WSL2 (Ubuntu 24.04 LTS) | AMD Ryzen 7 5800XT (8C/16T) | 32GB (24GB WSL2) | 1TB Local | Nvidia GeForce RTX 4090 24GB |
 
 ### Other hardware
 
@@ -142,4 +142,4 @@ Regular Ubuntu security, kernel, and package updates on the bare-metal nodes (`c
 
 - `unattended-upgrades` installs updates and writes `/var/run/reboot-required` (with host-level `Automatic-Reboot` kept disabled).
 - `kured` watches `/var/run/reboot-required` and coordinates safe, one-at-a-time cordoned reboots during the 04:00–05:00 `America/Vancouver` window (`crobputer` on WSL2 is excluded from automated reboots).
-- Major Ubuntu LTS release upgrades (e.g., 22.04 → 24.04) are performed manually per host via `do-release-upgrade`.
+- Major Ubuntu LTS release upgrades (e.g., future LTS hops beyond Ubuntu 26.04) are performed manually per host via `do-release-upgrade`.
