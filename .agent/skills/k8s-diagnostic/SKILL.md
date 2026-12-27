@@ -104,4 +104,9 @@ If pod-level diagnostics are insufficient, use the cluster's observability stack
   - **Root Cause**: Unclean restarts or filesystem issues, especially when operating on NFS storage (`crobasaurusrex-nfs`).
   - **Rectification**: Run `ldb repair` using a temporary debug container to recover the database. Follow the detailed steps in [self-hosted-services/conduit/README.md](file:///c:/Users/dimes/src/personal-microk8s-config-1/self-hosted-services/conduit/README.md).
 
+- **Ubuntu 26.04 (Linux 7.0) AppArmor Profile Stacking** (`cri-containerd.apparmor.d//&unconfined`):
+  - **Symptoms**: `postgres:16-alpine` (`gosu`) spins at 100% CPU during `setuid` with zero logs, PostgreSQL logs `autovacuum worker took too long to start; canceled`, or multi-threaded pods hang during startup. `cat /proc/1/attr/current` inside the pod reports `cri-containerd.apparmor.d//&unconfined (enforce)`.
+  - **Root Cause**: Ubuntu 26.04 defaults `kernel.apparmor_restrict_unprivileged_unconfined=1`, forcing stacked AppArmor labels that block intra-process signals until `containerd/containerd#14487` lands in k3s.
+  - **Rectification**: Ensure `cluster-services/node-tuning` has run on the node (and `/etc/sysctl.d/99-apparmor-unconfined.conf` is set on the host for early-boot pods), then restart the affected pod so it recreates with `cri-containerd.apparmor.d (enforce)`.
+
 

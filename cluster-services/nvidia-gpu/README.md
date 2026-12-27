@@ -18,14 +18,14 @@ sudo apt-get update
 
 Install drivers:
 
-For newer GPU architectures (Turing, Ampere, Ada Lovelace, Blackwell, e.g. the RTX 5060 Ti):
-Use the open-source version of the drivers:
+For newer GPU architectures (Turing, Ampere, Ada Lovelace, Blackwell — e.g. `crobasaurusrex` RTX 3060 and `crobceratops` RTX 5060 Ti on Ubuntu 26.04 LTS):
+Use the open-source kernel module branch:
 ```bash
-apt install nvidia-headless-580-open nvidia-container-toolkit nvidia-cuda-toolkit nvidia-utils-580 libnvidia-decode-580
+apt install nvidia-headless-620-open nvidia-container-toolkit nvidia-cuda-toolkit nvidia-utils-620 libnvidia-decode-620
 ```
 
 > [!WARNING]
-> **Pascal-generation GPUs (GTX 1050)** on nodes like `croblodocus` **do not support** the NVIDIA open kernel modules. They must continue to use the proprietary, non-open drivers:
+> **Pascal-generation GPUs (GTX 1050 Ti)** on `croblodocus` **do not support** the NVIDIA open kernel modules, and driver branches `590+` drop Pascal support completely. Keep Pascal nodes on the proprietary `580-server` legacy branch (supported through Oct 2028, compatible with Ubuntu 26.04 LTS / Linux 7.0):
 ```bash
 apt install nvidia-headless-580-server nvidia-container-toolkit nvidia-cuda-toolkit nvidia-utils-580-server libnvidia-decode-580-server
 ```

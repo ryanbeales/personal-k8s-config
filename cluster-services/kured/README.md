@@ -22,6 +22,11 @@ In `/etc/apt/apt.conf.d/50unattended-upgrades`, make sure:
 - Security (and optionally `-updates`) origins are enabled.
 - `Unattended-Upgrade::Automatic-Reboot "false";` (the Ubuntu default — lets `kured` handle reboots safely).
 
+Also configure a headless GRUB timeout drop-in so automated 4 AM reboots never stall on `recordfail`:
+```bash
+sudo mkdir -p /etc/default/grub.d && printf 'GRUB_TIMEOUT=5\nGRUB_RECORDFAIL_TIMEOUT=5\n' | sudo tee /etc/default/grub.d/99-headless-timeout.cfg && sudo update-grub
+```
+
 ## Major Ubuntu Release Upgrades
 
-`unattended-upgrades` + `kured` handles regular security, kernel, and package patches within an Ubuntu LTS release. Major LTS-to-LTS upgrades (e.g., Ubuntu 22.04 → 24.04 on `crobasaurusrex` and `crobceratops`) should still be performed manually per host with `do-release-upgrade` due to ZFS, NVIDIA DKMS drivers, and interactive config prompts.
+`unattended-upgrades` + `kured` handles regular security, kernel, and package patches within an Ubuntu LTS release (all three bare-metal nodes currently run Ubuntu 26.04 LTS). Major LTS-to-LTS upgrades (beyond Ubuntu 26.04) should still be performed manually per host with `do-release-upgrade` due to ZFS, NVIDIA DKMS drivers, and interactive config prompts.
