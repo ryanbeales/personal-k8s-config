@@ -4,7 +4,8 @@ These are my notes in case I need to rebuild everything again. I've run throught
 
 ## Linux nodes
 If it breaks again, start here.
-1. On master node `curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik" sh -s -`
+1. On master node `curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik --node-taint node-role.kubernetes.io/control-plane=true:PreferNoSchedule" sh -s -`
+   - Using `PreferNoSchedule` keeps generic stateless pods preferring worker nodes while still allowing ZFS/NFS/USB/RTX-3060-pinned workloads to schedule on `crobasaurusrex`.
 1. Get the token from the master node `cat /var/lib/rancher/k3s/server/node-token`
 
 1. On other nodes `curl -sfL https://get.k3s.io | K3S_URL=https://10.0.0.59:6443 K3S_TOKEN=${K3S_TOKEN} sh -s -`

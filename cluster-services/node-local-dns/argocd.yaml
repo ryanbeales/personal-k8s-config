@@ -1,0 +1,3 @@
+argocd:
+  name: node-local-dns
+  namespace: kube-system
