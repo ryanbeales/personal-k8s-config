@@ -32,6 +32,13 @@ spec:
               sysctl -w vm.min_free_kbytes=524288
               sysctl -w vm.watermark_scale_factor=150
               sysctl -w vm.compaction_proactiveness=40
+              # Work around Ubuntu 26.04 (Linux 7.0) AppArmor profile stacking
+              # (cri-containerd.apparmor.d//&unconfined) which blocks intra-process signals
+              # in containers (e.g. gosu setuid in postgres, workers in immich) until
+              # containerd/containerd#14487 lands in k3s.
+              if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_unconfined ]; then
+                sysctl -w kernel.apparmor_restrict_unprivileged_unconfined=0
+              fi
           securityContext:
             privileged: true
       containers:
