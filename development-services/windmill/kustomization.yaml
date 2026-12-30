@@ -3,8 +3,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - windmill-nfs-pvc.yaml
-  - postgres-deployment.yaml
-  - postgres-service.yaml
   - deployment.yaml
   - worker-deployment.yaml
   - lsp-deployment.yaml

@@ -26,8 +26,8 @@ spec:
             - sh
             - -c
             - |
-              until pg_isready -h windmill-postgres.windmill.svc.cluster.local -p 5432 -U postgres -d windmill; do
-                echo "Waiting for windmill-postgres..."
+              until pg_isready -h postgres-rw.postgres.svc.cluster.local -p 5432 -U windmill -d windmill; do
+                echo "Waiting for shared postgres..."
                 sleep 2
               done
           resources:
@@ -46,7 +46,10 @@ spec:
             - name: MODE
               value: "server"
             - name: DATABASE_URL
-              value: "postgres://postgres:windmill@windmill-postgres.windmill.svc.cluster.local:5432/windmill?sslmode=disable"
+              valueFrom:
+                secretKeyRef:
+                  name: windmill-db-credentials
+                  key: database-url
             - name: BASE_URL
               value: "https://windmill.crobasaurusrex.ryanbeales.com"
             - name: ALLOW_PRIVATE_AI_BASE_URLS

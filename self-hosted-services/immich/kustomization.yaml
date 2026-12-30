@@ -9,20 +9,12 @@ helmCharts:
     namespace: immich
     valuesFile: immich-values.yaml
     includeCRDs: true
-  - name: postgresql
-    repo: "oci://registry-1.docker.io/bitnamicharts/"
-    version: 16.0.0 # Don't update this, it breaks the pgvector install.
-    releaseName: postgresql
-    namespace: immich
-    valuesFile: postgres-values.yaml
 resources:
   - namespace.yaml
   - immich-library-pv.yaml
   - immich-library-pvc.yaml
   - immich-mlcache-pv.yaml
   - immich-mlcache-pvc.yaml
-  - immich-postgres-pv.yaml
-  - immich-postgres-pvc.yaml
   - httproute.yaml
   - backend-traffic-policy.yaml
 images:
