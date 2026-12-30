@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-backups-pvc
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres-backup
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-storage-zfs
+  volumeName: postgres-backups-pv
+  resources:
+    requests:
+      storage: 50Gi

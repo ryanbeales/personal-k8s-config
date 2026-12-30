@@ -4,9 +4,13 @@ namespace: postgres
 resources:
   - namespace.yaml
   - postgres-pv.yaml
+  - postgres-backups-pv.yaml
+  - postgres-backups-pvc.yaml
   - cluster.yaml
+  - backup-cronjob.yaml
   - database-immich.yaml
   - database-windmill.yaml
   - database-memos.yaml
   - database-openwebui.yaml
   - database-n8n.yaml
+  - database-vaultwarden.yaml

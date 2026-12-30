@@ -1,0 +1,91 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres-backup
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: postgres-backup
+        spec:
+          restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/hostname: crobasaurusrex
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 26
+            runAsGroup: 26
+            fsGroup: 26
+          containers:
+            - name: pg-dump
+              # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/postgresql versioning=loose
+              image: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+              command:
+                - /bin/bash
+                - -euo
+                - pipefail
+                - -c
+                - |
+                  DATE=$(date -u +%Y-%m-%d)
+                  TARGET="/backups/${DATE}"
+                  mkdir -p "${TARGET}"
+
+                  echo "Dumping global roles and tablespaces..."
+                  pg_dumpall --globals-only --file="${TARGET}/globals.sql"
+
+                  DBS=$(psql -Atc "SELECT datname FROM pg_database WHERE datistemplate = false AND datname NOT IN ('postgres', 'app') ORDER BY datname;")
+                  for db in ${DBS}; do
+                    echo "Dumping database: ${db}..."
+                    pg_dump -Fc -Z 6 -d "${db}" --file="${TARGET}/${db}.dump"
+                  done
+
+                  echo "Pruning backups older than 7 days..."
+                  find /backups -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} +
+
+                  echo "Backup complete:"
+                  ls -lh "${TARGET}"
+              env:
+                - name: PGHOST
+                  value: "postgres-rw.postgres.svc.cluster.local"
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: "postgres"
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-superuser
+                      key: password
+                - name: PGSSLMODE
+                  value: "require"
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: 1000m
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: postgres-backups-pvc
+            - name: tmp
+              emptyDir: {}

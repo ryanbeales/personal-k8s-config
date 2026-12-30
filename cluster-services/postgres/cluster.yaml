@@ -71,3 +71,8 @@ spec:
         login: true
         passwordSecret:
           name: n8n-db-credentials
+      - name: vaultwarden
+        ensure: present
+        login: true
+        passwordSecret:
+          name: vaultwarden-db-credentials
