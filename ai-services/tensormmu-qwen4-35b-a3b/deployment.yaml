@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.7.5-512597f-heretic-v3-fullvocab"
+        tensormmu.dev/release: "v0.7.6-d5e25d8"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -56,19 +56,29 @@ spec:
             - name: TMMU_LOSSLESS_BF16
               value: "core"
             - name: TMMU_KV_CACHE_DTYPE
-              value: "int4"
+              value: "int8"
             - name: TMMU_VISION_DEVICE
               value: "cpu"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
-              value: "16384"
+              value: "6144"
+            - name: TMMU_DEFAULT_TEMPERATURE
+              value: "0.7"
+            - name: TMMU_DEFAULT_TOP_P
+              value: "0.95"
+            - name: TMMU_DEFAULT_TOP_K
+              value: "20"
+            - name: TMMU_DEFAULT_PRESENCE_PENALTY
+              value: "0.5"
+            - name: TMMU_LOOP_GUARD
+              value: "1"
             - name: TMMU_L1_BITS
               value: "3"
             - name: TMMU_L1_MIXED_Q4_LAYERS
-              value: "auto"
+              value: "0-3"
             - name: TMMU_L1_MIXED_Q2_LAYERS
-              value: "auto"
+              value: "none"
             - name: TMMU_AUTO_CALIBRATE_SENSITIVITY
               value: "1"
             - name: TMMU_PROTECT_RARE_EXPERTS
