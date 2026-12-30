@@ -56,3 +56,18 @@ spec:
         superuser: true
         passwordSecret:
           name: windmill-db-credentials
+      - name: memos
+        ensure: present
+        login: true
+        passwordSecret:
+          name: memos-db-credentials
+      - name: openwebui
+        ensure: present
+        login: true
+        passwordSecret:
+          name: openwebui-db-credentials
+      - name: n8n
+        ensure: present
+        login: true
+        passwordSecret:
+          name: n8n-db-credentials
