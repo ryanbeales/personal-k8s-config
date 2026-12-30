@@ -31,6 +31,13 @@ spec:
               value: "https://memos.crobasaurusrex.ryanbeales.com"
             - name: MEMOS_PORT
               value: "5230"
+            - name: MEMOS_DRIVER
+              value: "postgres"
+            - name: MEMOS_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: memos-db-credentials
+                  key: dsn
           ports:
             - name: http
               containerPort: 5230
@@ -41,8 +48,7 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
-          # Probe /api/instance/profile instead of / so Kubernetes restarts Memos
-          # if the SQLite-over-NFS handle goes stale (e.g. after an nfs-server restart)
+          # Probe /api/instance/profile to verify database connectivity
           livenessProbe:
             httpGet:
               path: /api/instance/profile

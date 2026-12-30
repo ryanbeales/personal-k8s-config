@@ -31,6 +31,11 @@ spec:
           # renovate: datasource=github-tags depname=open-webui/open-webui versioning=semver
           image: ghcr.io/open-webui/open-webui:v0.14.3
           env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: openwebui-db-credentials
+                  key: database-url
             # llama.cpp exposes an OpenAI-compatible API — connect both the 12b (default)
             # and 26b instances as separate OpenAI API connections.
             # Format: name;base_url;key (semicolon-separated, pipe-delimited entries)
