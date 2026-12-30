@@ -27,6 +27,11 @@ spec:
         image: vaultwarden/server:1.38.0
         imagePullPolicy: Always
         env:
+          - name: DATABASE_URL
+            valueFrom:
+              secretKeyRef:
+                name: vaultwarden-db-credentials
+                key: database-url
           - name: DOMAIN
             value: "https://vaultwarden.crobasaurusrex.ryanbeales.com"
           - name: SMTP_HOST
