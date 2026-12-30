@@ -8,9 +8,22 @@ Service endpoint for in-cluster apps:
 ## One-time host directory setup on `crobasaurusrex`
 
 ```bash
-sudo mkdir -p /stash/postgres/main
-sudo chown 26:26 /stash/postgres/main
+sudo mkdir -p /stash/postgres/main /stash/postgres/backups
+sudo chown -R 26:26 /stash/postgres
 sudo chmod 700 /stash/postgres/main
+sudo chmod 750 /stash/postgres/backups
+```
+
+## Backups & Restore
+
+A daily `CronJob` (`postgres-backup`, `03:00 UTC`) writes `globals.sql` plus a compressed custom-format dump (`<db>.dump`) for every database into `/stash/postgres/backups/YYYY-MM-DD/` (keeping 7 days locally). Because `/stash/postgres/backups` lives under `/stash/`, **Kopia** automatically backs up those consistent dump files off-site.
+
+> Do **not** rely on copying `/stash/postgres/main` directly while Postgres is running — always restore from `/stash/postgres/backups/`.
+
+To restore a single database:
+
+```bash
+kubectl exec -i -n postgres postgres-1 -- pg_restore -U postgres -d <db> --clean --if-exists < /stash/postgres/backups/YYYY-MM-DD/<db>.dump
 ```
 
 ## Creating app role credentials (run on `crobasaurusrex`)
