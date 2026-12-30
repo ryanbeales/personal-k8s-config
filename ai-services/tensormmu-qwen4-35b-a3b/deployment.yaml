@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.7.4-bc1ac73"
+        tensormmu.dev/release: "v0.7.5-512597f"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -49,6 +49,10 @@ spec:
               value: "bf16"
             - name: TMMU_LOSSLESS_BF16
               value: "core"
+            - name: TMMU_KV_CACHE_DTYPE
+              value: "int4"
+            - name: TMMU_VISION_DEVICE
+              value: "cpu_on_demand"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
@@ -88,7 +92,7 @@ spec:
             - name: TMMU_TAIL_DROP_MIN_K
               value: "4"
             - name: TMMU_MAX_BATCH_SIZE
-              value: "4"
+              value: "2"
             - name: HF_TOKEN
               valueFrom:
                 secretKeyRef:
