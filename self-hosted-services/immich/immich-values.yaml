@@ -7,7 +7,7 @@ controllers:
           tag: v4.0.1
         env:
           TZ: America/Vancouver
-          DB_HOSTNAME: postgresql.immich.svc.cluster.local
+          DB_HOSTNAME: postgres-rw.postgres.svc.cluster.local
           DB_DATABASE_NAME: immich
           DB_USERNAME: immich
           DB_PASSWORD:
