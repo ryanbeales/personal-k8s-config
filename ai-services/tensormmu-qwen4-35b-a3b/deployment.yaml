@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        tensormmu.dev/release: "v0.7.5-512597f"
+        tensormmu.dev/release: "v0.7.5-512597f-heretic-v3"
       labels:
         app.kubernetes.io/name: tensormmu-qwen4-35b-a3b
     spec:
@@ -39,6 +39,12 @@ spec:
           env:
             - name: TMMU_MODEL
               value: "Qwen/Qwen4-35B-A3B"
+            - name: TMMU_PATCH
+              value: "OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3"
+            - name: TMMU_PATCH_LAYERS
+              value: "18-39"
+            - name: TMMU_PATCH_MODULES
+              value: "linear_attn.out_proj,self_attn.o_proj,mlp.shared_expert.down_proj"
             - name: TMMU_DRAFT_MODE
               value: "dflash"
             - name: TMMU_DFLASH_MODEL
@@ -52,7 +58,7 @@ spec:
             - name: TMMU_KV_CACHE_DTYPE
               value: "int4"
             - name: TMMU_VISION_DEVICE
-              value: "cpu_on_demand"
+              value: "cpu"
             - name: TMMU_DEFAULT_MAX_TOKENS
               value: "32768"
             - name: TMMU_THINKING_BUDGET
