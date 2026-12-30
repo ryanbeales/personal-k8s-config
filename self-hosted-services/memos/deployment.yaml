@@ -9,8 +9,7 @@ spec:
   replicas: 1
   revisionHistoryLimit: 1
   strategy:
-    type: Recreate
-    rollingUpdate: null
+    type: RollingUpdate
   selector:
     matchLabels:
       app.kubernetes.io/name: memos
