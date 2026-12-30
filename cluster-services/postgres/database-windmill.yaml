@@ -1,0 +1,13 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: windmill
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  name: windmill
+  owner: windmill
+  cluster:
+    name: postgres
+  databaseReclaimPolicy: retain

@@ -1,0 +1,58 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  instances: 1
+  # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/postgresql versioning=loose
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+  enableSuperuserAccess: true
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: crobasaurusrex
+  storage:
+    storageClass: local-storage-zfs
+    size: 50Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 4Gi
+  monitoring:
+    enablePodMonitor: true
+  postgresql:
+    shared_preload_libraries:
+      - vchord
+    parameters:
+      max_connections: "200"
+      shared_buffers: "1GB"
+      effective_cache_size: "3GB"
+      work_mem: "16MB"
+      maintenance_work_mem: "256MB"
+    extensions:
+      - name: vector
+        image:
+          # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/pgvector versioning=loose
+          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-19-trixie
+      - name: vchord
+        image:
+          # renovate: datasource=docker depname=ghcr.io/grzonu/vchord-cnpg versioning=loose
+          reference: ghcr.io/grzonu/vchord-cnpg:19-1.5.0
+  managed:
+    roles:
+      - name: immich
+        ensure: present
+        login: true
+        superuser: true
+        passwordSecret:
+          name: immich-db-credentials
+      - name: windmill
+        ensure: present
+        login: true
+        superuser: true
+        passwordSecret:
+          name: windmill-db-credentials
