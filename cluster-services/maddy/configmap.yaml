@@ -33,11 +33,11 @@ data:
             destination $(domain) {
                 deliver_to &local_routing
             }
-            destination ryanbeales@gmail.com {
+            destination ryanbeales@gmail.com melissa.mullan@gmail.com {
                 deliver_to &ses_queue
             }
             default_destination {
-                reject 550 5.1.1 "Destination not allowed. Only ryanbeales@gmail.com or local is permitted."
+                reject 550 5.1.1 "Destination not allowed. Only permitted external recipients or local addresses are allowed."
             }
         }
     }
@@ -48,11 +48,11 @@ data:
             destination $(domain) {
                 deliver_to &local_routing
             }
-            destination ryanbeales@gmail.com {
+            destination ryanbeales@gmail.com melissa.mullan@gmail.com {
                 deliver_to &ses_queue
             }
             default_destination {
-                reject 550 5.1.1 "Destination not allowed. Only ryanbeales@gmail.com is permitted."
+                reject 550 5.1.1 "Destination not allowed. Only permitted external recipients or local addresses are allowed."
             }
         }
     }
