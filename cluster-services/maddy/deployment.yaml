@@ -83,6 +83,9 @@ spec:
             - name: tls
               mountPath: /data/tls
               readOnly: true
+            - name: allowed-recipients
+              mountPath: /etc/maddy/recipients
+              readOnly: true
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -118,6 +121,9 @@ spec:
             - name: tls
               mountPath: /data/tls
               readOnly: true
+            - name: allowed-recipients
+              mountPath: /etc/maddy/recipients
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -128,3 +134,6 @@ spec:
         - name: tls
           secret:
             secretName: maddy-tls
+        - name: allowed-recipients
+          secret:
+            secretName: maddy-allowed-recipients
