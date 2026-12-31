@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: postgres
 spec:
   instances: 1
-  # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/postgresql versioning=loose
+  # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/postgresql
   imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   enableSuperuserAccess: true
   affinity:
@@ -36,11 +36,11 @@ spec:
     extensions:
       - name: vector
         image:
-          # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/pgvector versioning=loose
+          # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/pgvector
           reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-19-trixie
       - name: vchord
         image:
-          # renovate: datasource=docker depname=ghcr.io/grzonu/vchord-cnpg versioning=loose
+          # renovate: datasource=docker depname=ghcr.io/grzonu/vchord-cnpg
           reference: ghcr.io/grzonu/vchord-cnpg:19-1.5.0
   managed:
     roles:
