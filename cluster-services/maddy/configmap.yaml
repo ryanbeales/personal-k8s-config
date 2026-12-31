@@ -33,7 +33,7 @@ data:
             destination $(domain) {
                 deliver_to &local_routing
             }
-            destination ryanbeales@gmail.com melissa.mullan@gmail.com {
+            destination_in file /etc/maddy/recipients/allowed-recipients.txt {
                 deliver_to &ses_queue
             }
             default_destination {
@@ -48,7 +48,7 @@ data:
             destination $(domain) {
                 deliver_to &local_routing
             }
-            destination ryanbeales@gmail.com melissa.mullan@gmail.com {
+            destination_in file /etc/maddy/recipients/allowed-recipients.txt {
                 deliver_to &ses_queue
             }
             default_destination {
