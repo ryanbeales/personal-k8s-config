@@ -77,6 +77,10 @@ spec:
             capabilities:
               drop:
                 - ALL
+              # /usr/local/bin/step-ca carries cap_net_bind_service=+eip file caps;
+              # keeping NET_BIND_SERVICE in the bounding set prevents execve EPERM.
+              add:
+                - NET_BIND_SERVICE
           volumeMounts:
             - name: step-data
               mountPath: /home/step
