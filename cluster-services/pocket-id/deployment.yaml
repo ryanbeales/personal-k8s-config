@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pocket-id
+  namespace: pocket-id
+  labels:
+    app.kubernetes.io/name: pocket-id
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pocket-id
+    spec:
+      priorityClassName: homelab-high
+      containers:
+        - name: pocket-id
+          # renovate: datasource=docker depname=ghcr.io/pocket-id/pocket-id versioning=semver
+          image: ghcr.io/pocket-id/pocket-id:v3.6.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_URL
+              value: "https://id.crobasaurusrex.ryanbeales.com"
+            - name: PORT
+              value: "1411"
+            # Trust Envoy Gateway proxy headers from the K3s pod CIDR
+            - name: TRUST_PROXY
+              value: "10.42.0.0/16"
+            # Store avatars/icons in Postgres so the pod stays completely stateless
+            - name: FILE_BACKEND
+              value: "database"
+            - name: DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id-db-credentials
+                  key: database-url
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pocket-id-secrets
+                  key: encryption-key
+          ports:
+            - name: http
+              containerPort: 1411
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          emptyDir: {}

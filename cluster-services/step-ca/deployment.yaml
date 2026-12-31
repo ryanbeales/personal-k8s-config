@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: step-ca
+  namespace: step-ca
+  labels:
+    app.kubernetes.io/name: step-ca
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  # Recreate prevents two pods from locking BadgerDB simultaneously on the PVC
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: step-ca
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: step-ca
+    spec:
+      priorityClassName: homelab-high
+      initContainers:
+        - name: volume-permissions
+          # renovate: datasource=docker depname=busybox versioning=semver
+          image: busybox:1.36
+          command: ["sh", "-c", "chown -R 1000:1000 /home/step"]
+          volumeMounts:
+            - name: step-data
+              mountPath: /home/step
+      containers:
+        - name: step-ca
+          # renovate: datasource=docker depname=smallstep/step-ca versioning=semver
+          image: smallstep/step-ca:0.31.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DOCKER_STEPCA_INIT_NAME
+              value: "Homelab CA"
+            - name: DOCKER_STEPCA_INIT_DNS_NAMES
+              value: "step-ca.step-ca.svc.cluster.local,step-ca.crobasaurusrex.ryanbeales.com,step-ca.crobceratops.ryanbeales.com,localhost"
+            - name: DOCKER_STEPCA_INIT_SSH
+              value: "true"
+            - name: DOCKER_STEPCA_INIT_REMOTE_MANAGEMENT
+              value: "true"
+          ports:
+            - name: https
+              containerPort: 9000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: step-data
+              mountPath: /home/step
+      volumes:
+        - name: step-data
+          persistentVolumeClaim:
+            claimName: step-ca-data-pvc

@@ -14,3 +14,4 @@ resources:
   - database-openwebui.yaml
   - database-n8n.yaml
   - database-vaultwarden.yaml
+  - database-pocketid.yaml

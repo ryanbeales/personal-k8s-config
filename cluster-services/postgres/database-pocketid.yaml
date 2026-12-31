@@ -1,0 +1,13 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pocketid
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  name: pocketid
+  owner: pocketid
+  cluster:
+    name: postgres
+  databaseReclaimPolicy: retain

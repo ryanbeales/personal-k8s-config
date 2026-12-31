@@ -76,3 +76,8 @@ spec:
         login: true
         passwordSecret:
           name: vaultwarden-db-credentials
+      - name: pocketid
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pocketid-db-credentials
