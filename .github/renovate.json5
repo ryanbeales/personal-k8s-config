@@ -20,6 +20,7 @@
         "**/*deployment.y?ml",
         "**/daemonset.y?ml",
         "**/*cronjob*.y?ml",
+        "**/cluster.y?ml",
         "**/*-plan.y?ml",
         "**/*-values.y?ml",
         "**/values-*.y?ml",
@@ -85,8 +86,6 @@
         "ghcr.io/windmill-labs/windmill",
         "ghcr.io/windmill-labs/windmill-extra",
         "open-webui/open-webui",
-        "ghcr.io/thespaghettidetective/moonraker-obico",
-        "obico",
         "portainer/kubectl-shell",
         "n8nio/n8n",
         "neosmemo/memos",
@@ -139,12 +138,49 @@
       ],
       versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$",
       separateMinorPatch: true
+    },
+    {
+      description: "Track PostgreSQL point releases on standard-trixie and group cluster + backup CronJob",
+      matchDepNames: [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      groupName: "cloudnative-pg postgresql",
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<compatibility>standard-trixie)$"
+    },
+    {
+      description: "Keep PostgreSQL major upgrades manual until Immich and extensions support the new major",
+      matchDepNames: [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      matchUpdateTypes: ["major"],
+      enabled: false
+    },
+    {
+      description: "Pin pgvector ImageVolume extension to the current PostgreSQL major and trixie",
+      matchDepNames: [
+        "ghcr.io/cloudnative-pg/pgvector"
+      ],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>\\d+-trixie)$"
+    },
+    {
+      description: "Pin VectorChord ImageVolume extension to the current PostgreSQL major",
+      matchDepNames: [
+        "ghcr.io/grzonu/vchord-cnpg"
+      ],
+      versioning: "regex:^(?<compatibility>\\d+)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      description: "Keep VectorChord major upgrades manual for Immich compatibility",
+      matchDepNames: [
+        "ghcr.io/grzonu/vchord-cnpg"
+      ],
+      matchUpdateTypes: ["major"],
+      enabled: false
     }
   ],
 
   ignoreDeps: [
     // Ignore all other dependencies not matched by the custom regex manager
-    "postgresql",
     "mbentley/omada-controller"
   ],
 

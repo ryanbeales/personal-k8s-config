@@ -28,7 +28,7 @@ spec:
             fsGroup: 26
           containers:
             - name: pg-dump
-              # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/postgresql versioning=loose
+              # renovate: datasource=docker depname=ghcr.io/cloudnative-pg/postgresql
               image: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
               command:
                 - /bin/bash
