@@ -43,7 +43,7 @@ alertmanager:
             instance: ^10\.0\.0\.191:.*$
           receiver: 'null'
         - match_re:
-            pod: ^(csi-nfs-node-.*|node-tuning-.*|promtail-.*|nfd-worker-.*|nvidia-device-plugin-daemonset-.*)$
+            pod: ^(csi-nfs-node-.*|node-tuning-.*|alloy-.*|nfd-worker-.*|nvidia-device-plugin-daemonset-.*)$
           receiver: 'null'
     receivers:
     - name: 'null'

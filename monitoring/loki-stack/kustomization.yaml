@@ -7,11 +7,12 @@ helmCharts:
     namespace: loki-stack
     version: 7.7.0
     valuesFile: loki-values.yaml
-  - name: promtail
+  - name: alloy
     repo: https://grafana.github.io/helm-charts
-    releaseName: promtail
+    releaseName: alloy
     namespace: loki-stack
-    version: 6.17.1
-    valuesFile: promtail-values.yaml
+    version: 1.17.0
+    valuesFile: alloy-values.yaml
 resources:
   - namespace.yaml
+  - alloy-syslog-service.yaml
