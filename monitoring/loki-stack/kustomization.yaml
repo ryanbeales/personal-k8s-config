@@ -5,7 +5,7 @@ helmCharts:
     repo: https://grafana.github.io/helm-charts
     releaseName: loki
     namespace: loki-stack
-    version: 7.7.0
+    version: 7.8.0
     valuesFile: loki-values.yaml
   - name: alloy
     repo: https://grafana.github.io/helm-charts
