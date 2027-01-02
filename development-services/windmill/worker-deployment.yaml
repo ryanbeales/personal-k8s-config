@@ -40,7 +40,7 @@ spec:
       containers:
         - name: windmill-worker
           # renovate: datasource=docker depname=ghcr.io/windmill-labs/windmill versioning=semver
-          image: ghcr.io/windmill-labs/windmill:1.924.2
+          image: ghcr.io/windmill-labs/windmill:1.924.3
           imagePullPolicy: IfNotPresent
           env:
             - name: MODE
@@ -96,7 +96,7 @@ spec:
               subPath: worker-logs
         - name: windmill-worker-native
           # renovate: datasource=docker depname=ghcr.io/windmill-labs/windmill versioning=semver
-          image: ghcr.io/windmill-labs/windmill:1.924.2
+          image: ghcr.io/windmill-labs/windmill:1.924.3
           imagePullPolicy: IfNotPresent
           env:
             - name: MODE
