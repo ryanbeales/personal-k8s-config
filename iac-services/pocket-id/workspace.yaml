@@ -1,0 +1,65 @@
+apiVersion: tf.upbound.io/v1beta1
+kind: Workspace
+metadata:
+  name: pocket-id-config
+  namespace: crossplane-system
+  labels:
+    app.kubernetes.io/name: pocket-id-config
+spec:
+  providerConfigRef:
+    name: pocket-id
+  forProvider:
+    source: Inline
+    initArgs:
+      - "-upgrade"
+    module: |
+      variable "pocketid_api_token" {
+        type      = string
+        sensitive = true
+      }
+
+      terraform {
+        required_providers {
+          pocketid = {
+            source  = "pocket-id/pocketid"
+            version = "~> 3.2"
+          }
+        }
+      }
+
+      provider "pocketid" {
+        base_url  = "http://pocket-id.pocket-id.svc.cluster.local:1411"
+        api_token = var.pocketid_api_token
+      }
+
+      resource "pocketid_client" "memos" {
+        name      = "Memos"
+        client_id = "memos"
+        callback_urls = [
+          "https://memos.crobasaurusrex.ryanbeales.com/auth/callback",
+          "https://memos.crobceratops.ryanbeales.com/auth/callback",
+        ]
+        launch_url   = "https://memos.crobasaurusrex.ryanbeales.com"
+        pkce_enabled = true
+        skip_consent = true
+      }
+
+      output "memos_client_id" {
+        value = pocketid_client.memos.id
+      }
+
+      output "memos_client_secret" {
+        value     = pocketid_client.memos.client_secret
+        sensitive = true
+      }
+
+    env:
+      - name: TF_VAR_pocketid_api_token
+        secretKeyRef:
+          namespace: crossplane-system
+          name: pocket-id-creds
+          key: api-token
+
+  writeConnectionSecretToRef:
+    namespace: crossplane-system
+    name: pocket-id-clients

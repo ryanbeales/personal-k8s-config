@@ -1,0 +1,15 @@
+apiVersion: tf.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: pocket-id
+  labels:
+    app.kubernetes.io/name: pocket-id-config
+spec:
+  configuration: |
+    terraform {
+      backend "kubernetes" {
+        secret_suffix     = "pocket-id"
+        namespace         = "crossplane-system"
+        in_cluster_config = true
+      }
+    }

@@ -3,7 +3,7 @@
 Lightweight, passkey-first OpenID Connect (OIDC) identity provider backed by the shared CNPG PostgreSQL 19 cluster (`FILE_BACKEND=database`, fully stateless).
 
 - **URL:** `https://id.crobasaurusrex.ryanbeales.com`
-- **Initial Admin Setup:** `https://id.crobasaurusrex.ryanbeales.com/setup`
+- **Initial Admin Setup:** `https://id.crobasaurusrex.ryanbeales.com/signup/setup`
 
 ## Required Secrets (one-time setup)
 
