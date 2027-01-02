@@ -20,7 +20,7 @@ spec:
       initContainers:
         - name: configure-hermes
           # renovate: datasource=docker depname=nousresearch/hermes-agent versioning=semver
-          image: nousresearch/hermes-agent:v1.0.8
+          image: nousresearch/hermes-agent:v1.1.3
           resources:
             limits:
               memory: 512Mi
@@ -114,7 +114,7 @@ spec:
       containers:
         - name: hermes
           # renovate: datasource=docker depname=nousresearch/hermes-agent versioning=semver
-          image: nousresearch/hermes-agent:v1.0.8
+          image: nousresearch/hermes-agent:v1.1.3
           resources:
             limits:
               # Needed for parallel workers
